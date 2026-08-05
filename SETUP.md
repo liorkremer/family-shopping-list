@@ -49,6 +49,7 @@ git add index.html && git commit -m "update" && git push
 בתפריט השמאלי: `SQL Editor` → `New query` → להדביק את זה → `Run`:
 
 ```sql
+-- הרשימה הפעילה
 create table if not exists public.items (
   id         uuid primary key,
   list_id    text not null,
@@ -57,6 +58,8 @@ create table if not exists public.items (
   unit       text         default '',
   category   text         default 'other',
   done       boolean      default false,
+  note       text not null default '',
+  emoji      text not null default '',
   added_by   text         default '',
   created_at timestamptz  default now()
 );
@@ -64,11 +67,51 @@ create table if not exists public.items (
 create index if not exists items_list_idx on public.items (list_id, created_at);
 
 alter table public.items enable row level security;
-
+drop policy if exists "family list access" on public.items;
 create policy "family list access" on public.items
-  for all to anon
-  using (true) with check (true);
+  for all to anon using (true) with check (true);
+
+-- היסטוריית קניות. זה מה שמאפשר את "הנפוצים ביותר"
+create table if not exists public.item_stats (
+  list_id     text not null,
+  name        text not null,
+  category    text not null default 'other',
+  emoji       text not null default '',
+  count       integer not null default 1,
+  last_bought timestamptz not null default now(),
+  primary key (list_id, name)
+);
+
+alter table public.item_stats enable row level security;
+drop policy if exists "family stats access" on public.item_stats;
+create policy "family stats access" on public.item_stats
+  for all to anon using (true) with check (true);
+
+-- "סיימתי קנייה": מתעד את מה שנקנה ואז מוחק, בפעולה אחת
+create or replace function public.finish_shopping(p_list_id text)
+returns integer language plpgsql as $$
+declare removed integer;
+begin
+  insert into public.item_stats as s (list_id, name, category, emoji, count, last_bought)
+  select i.list_id, i.name, max(i.category), max(i.emoji), 1, now()
+    from public.items i
+   where i.list_id = p_list_id and i.done
+   group by i.list_id, i.name
+  on conflict (list_id, name) do update
+     set count = s.count + 1, last_bought = now(), category = excluded.category,
+         emoji = case when excluded.emoji <> '' then excluded.emoji else s.emoji end;
+
+  delete from public.items where list_id = p_list_id and done;
+  get diagnostics removed = row_count;
+  return removed;
+end $$;
+
+grant execute on function public.finish_shopping(text) to anon;
 ```
+
+> **למה זה חשוב:** הגרסה הראשונה פשוט מחקה פריטים שנקנו. זה אומר שכל קנייה
+> השמידה את המידע על מה אתם קונים בפועל. עכשיו המידע נשמר ב־`item_stats`,
+> וזה מה שמזין את "הנפוצים ביותר" ואת ההצעות בזמן הקלדה.
 
 ### 2.3 להעתיק את שני המפתחות
 
@@ -105,17 +148,26 @@ create policy "family list access" on public.items
 
 ## איך משתמשים
 
+האפליקציה בנויה משתי לשוניות בתחתית המסך:
+
+**📋 הרשימה שלי** — מה שלוקחים לסופר.
+
 | פעולה | איך |
 |---|---|
-| הוספה | כותבים בשורה למעלה. אפשר כמה פריטים: `חלב, 2 לחמים ובננות` |
+| הוספה בטקסט חופשי | כותבים למעלה: `חלב, 2 לחמים ובננות` |
 | כמויות | `2 לחם` · `3 קג עגבניות` · `חצי קילו גבינה` · `חלב x2` |
 | הסרה | `-חלב` או `בלי חלב` או `מחק חלב` |
 | סימון בסופר | לוחצים על העיגול |
-| עריכה / שינוי מדור | לוחצים על שם הפריט |
-| סיום קנייה | כפתור `סיימתי קנייה` מוחק את המסומנים (עם אפשרות ביטול) |
+| שינוי כמות | כפתורי `−` / `+` בשורה. ירידה מ־1 מוחקת את הפריט |
+| הערה, שם, מדור | לוחצים על שם הפריט |
+| סיום קנייה | `סיימתי קנייה` — מתעד בהיסטוריה ואז מנקה |
+
+**➕ הוספת מוצרים** — קטלוג של יותר מ־160 מוצרים נפוצים עם אמוג'י, לחיצה אחת מוסיפה.
+למעלה יש חיפוש, ומעל הכול מופיע **"הנפוצים ביותר"** — מה שאתם באמת קונים, לפי ההיסטוריה.
 
 **דברים שקורים לבד:**
 - כל פריט משויך למדור בסופר, כדי שהמסלול בחנות יהיה יעיל
+- תוך כדי הקלדה מוצעים מוצרים — מה שאתם קונים הרבה מופיע ראשון
 - כפילויות מתאחדות — מי שיוסיף "חלב" אחרי שכבר יש "חלב 3%" יעדכן את הכמות
 - אם משנים ידנית מדור של פריט, האפליקציה תזכור את זה לפעם הבאה
 - בלי קליטה בסופר — הסימונים נשמרים ונשלחים כשהרשת חוזרת

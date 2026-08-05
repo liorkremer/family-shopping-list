@@ -5,21 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="רשימת קניות">
 <title>רשימת קניות</title>
 <style>
   :root {
-    --bg: #f6f7f9;
+    --bg: #f4f6f8;
     --card: #ffffff;
     --text: #16181d;
     --muted: #6b7280;
     --line: #e5e7eb;
     --accent: #16a34a;
     --accent-soft: #dcfce7;
+    --accent-text: #15803d;
+    --fav: #fffbeb;
+    --fav-line: #fde68a;
+    --fav-text: #a16207;
     --danger: #dc2626;
     --warn: #d97706;
-    --shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+    --shadow: 0 1px 2px rgba(0,0,0,.05), 0 6px 20px rgba(0,0,0,.05);
     --radius: 14px;
   }
   @media (prefers-color-scheme: dark) {
@@ -31,20 +34,21 @@
       --line: #2a2f38;
       --accent: #22c55e;
       --accent-soft: #14331f;
+      --accent-text: #4ade80;
+      --fav: #2a2211;
+      --fav-line: #57430f;
+      --fav-text: #fbbf24;
       --danger: #f87171;
       --warn: #fbbf24;
-      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.35);
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; }
   body {
-    background: var(--bg);
-    color: var(--text);
+    background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Rubik, Arial, sans-serif;
-    font-size: 16px;
-    line-height: 1.5;
-    padding-bottom: env(safe-area-inset-bottom);
+    font-size: 16px; line-height: 1.5;
     overscroll-behavior-y: contain;
   }
   button, input, select, textarea { font: inherit; color: inherit; }
@@ -53,16 +57,14 @@
   /* ---------- header ---------- */
   header {
     position: sticky; top: 0; z-index: 40;
-    background: var(--card);
-    border-bottom: 1px solid var(--line);
+    background: var(--card); border-bottom: 1px solid var(--line);
     padding: calc(env(safe-area-inset-top) + 10px) 14px 10px;
   }
-  .bar { display: flex; align-items: center; gap: 10px; }
+  .bar { display: flex; align-items: center; gap: 10px; max-width: 640px; margin: 0 auto; }
   .bar h1 { font-size: 19px; font-weight: 700; margin: 0; flex: 1; }
   .icon-btn {
     width: 38px; height: 38px; border-radius: 10px;
-    display: grid; place-items: center; font-size: 18px;
-    background: var(--bg);
+    display: grid; place-items: center; font-size: 18px; background: var(--bg);
   }
   .icon-btn:active { background: var(--line); }
   .status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
@@ -72,85 +74,142 @@
   .dot.err { background: var(--danger); }
 
   /* ---------- composer ---------- */
-  .composer { display: flex; gap: 8px; margin-top: 10px; }
+  .composer-wrap { max-width: 640px; margin: 10px auto 0; }
+  .composer { display: flex; gap: 8px; }
   .composer textarea {
     flex: 1; resize: none; min-height: 46px; max-height: 140px;
     padding: 11px 13px; border-radius: 12px;
-    border: 1.5px solid var(--line); background: var(--bg);
-    outline: none;
+    border: 1.5px solid var(--line); background: var(--bg); outline: none;
   }
   .composer textarea:focus { border-color: var(--accent); }
   .add-btn {
     width: 46px; border-radius: 12px; background: var(--accent);
-    color: #fff; font-size: 24px; font-weight: 400; flex: none;
-    display: grid; place-items: center;
+    color: #fff; font-size: 24px; flex: none; display: grid; place-items: center;
   }
   .add-btn:active { filter: brightness(.9); }
-  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .suggest { display: flex; gap: 7px; overflow-x: auto; padding: 9px 0 2px; scrollbar-width: none; }
+  .suggest::-webkit-scrollbar { display: none; }
+  .suggest:empty { display: none; }
+  .chip {
+    flex: none; display: flex; align-items: center; gap: 5px;
+    background: var(--accent-soft); color: var(--accent-text);
+    border-radius: 999px; padding: 6px 13px; font-size: 14px; font-weight: 600;
+    white-space: nowrap;
+  }
+  .chip:active { filter: brightness(.95); }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 7px; }
+  code { background: var(--bg); padding: 1px 5px; border-radius: 5px; font-size: 12px; }
+
+  /* ---------- layout ---------- */
+  main { padding: 12px 14px 100px; max-width: 640px; margin: 0 auto; }
 
   /* ---------- list ---------- */
-  main { padding: 12px 14px 120px; max-width: 640px; margin: 0 auto; }
   .cat { margin-bottom: 14px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
   .cat-head {
     display: flex; align-items: center; gap: 8px;
-    padding: 10px 14px; background: var(--accent-soft);
+    padding: 10px 14px; background: var(--accent-soft); color: var(--accent-text);
     font-weight: 600; font-size: 14px;
   }
-  .cat-head .count { margin-inline-start: auto; color: var(--muted); font-weight: 500; font-size: 13px; }
+  .cat-head .count { margin-inline-start: auto; font-weight: 500; font-size: 13px; opacity: .8; }
 
-  .item {
-    display: flex; align-items: center; gap: 11px;
-    padding: 11px 14px; border-top: 1px solid var(--line);
-  }
+  .item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--line); }
   .item:first-of-type { border-top: none; }
   .check {
-    width: 24px; height: 24px; border-radius: 50%; flex: none;
+    width: 26px; height: 26px; border-radius: 50%; flex: none;
     border: 2px solid var(--line); display: grid; place-items: center;
-    color: #fff; font-size: 13px; transition: background .12s, border-color .12s;
+    color: #fff; font-size: 14px; transition: background .12s, border-color .12s;
   }
   .item.done .check { background: var(--accent); border-color: var(--accent); }
+  .item-emoji { font-size: 22px; flex: none; }
   .item-body { flex: 1; min-width: 0; }
   .item-name { display: block; word-break: break-word; }
   .item.done .item-name { text-decoration: line-through; color: var(--muted); }
   .item-meta { font-size: 12px; color: var(--muted); }
-  .qty {
-    flex: none; font-size: 13px; font-weight: 600;
-    background: var(--bg); border: 1px solid var(--line);
-    border-radius: 8px; padding: 2px 8px; white-space: nowrap;
+  .item-note {
+    display: inline-block; font-size: 12px; color: var(--fav-text);
+    background: var(--fav); border: 1px solid var(--fav-line);
+    border-radius: 6px; padding: 0 6px; margin-top: 2px;
   }
+
+  .stepper {
+    display: flex; align-items: center; flex: none;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px; height: 34px;
+  }
+  .stepper button { width: 32px; height: 100%; display: grid; place-items: center; font-size: 17px; color: var(--muted); }
+  .stepper button:active { background: var(--line); }
+  .stepper .val { min-width: 30px; text-align: center; font-weight: 700; font-size: 14px; }
+  .stepper .unit { font-size: 11px; color: var(--muted); padding-inline-end: 6px; }
+
   .empty { text-align: center; color: var(--muted); padding: 56px 20px; }
   .empty .big { font-size: 44px; display: block; margin-bottom: 10px; }
+  .finish-btn {
+    width: 100%; background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 13px; font-weight: 600; margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
 
-  /* ---------- bottom bar ---------- */
-  .bottom {
-    position: fixed; inset-inline: 0; bottom: 0; z-index: 40;
+  /* ---------- catalog ---------- */
+  .search-wrap { position: relative; margin-bottom: 14px; }
+  .search-wrap input {
+    width: 100%; padding: 12px 40px 12px 14px; border-radius: 12px;
+    border: 1.5px solid var(--line); background: var(--card); outline: none;
+  }
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-wrap .mag { position: absolute; inset-inline-end: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; padding: 12px; }
+  @media (min-width: 480px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+  .prod {
+    position: relative; border: 1.5px solid var(--line); background: var(--bg);
+    border-radius: 12px; padding: 9px 5px 7px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    min-height: 92px; transition: border-color .12s, background .12s;
+  }
+  .prod.in { border-color: var(--accent); background: var(--accent-soft); }
+  .prod .e { font-size: 26px; line-height: 1.1; }
+  .prod .n { font-size: 11.5px; text-align: center; line-height: 1.25; font-weight: 500; }
+  .prod .mini {
+    display: flex; align-items: center; margin-top: auto;
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px; height: 26px;
+  }
+  .prod .mini button { width: 26px; height: 100%; display: grid; place-items: center; font-size: 15px; color: var(--accent-text); }
+  .prod .mini .v { min-width: 20px; text-align: center; font-size: 12px; font-weight: 700; }
+  .prod .badge {
+    position: absolute; top: 4px; inset-inline-start: 4px;
+    font-size: 10px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 5px; padding: 0 4px; color: var(--muted);
+  }
+  .fav .cat-head { background: var(--fav); color: var(--fav-text); }
+  .fav { border: 1px solid var(--fav-line); }
+
+  /* ---------- bottom nav ---------- */
+  nav {
+    position: fixed; inset-inline: 0; bottom: 0; z-index: 45;
     background: var(--card); border-top: 1px solid var(--line);
-    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-    display: flex; align-items: center; gap: 10px;
+    display: flex; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
   }
-  .bottom .summary { flex: 1; font-size: 13px; color: var(--muted); }
-  .btn {
-    padding: 10px 16px; border-radius: 11px; font-weight: 600; font-size: 14px;
-    background: var(--accent); color: #fff;
+  nav button {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 7px 4px; border-radius: 11px; color: var(--muted); font-size: 11.5px; font-weight: 600;
   }
-  .btn.ghost { background: var(--bg); color: var(--text); border: 1px solid var(--line); }
-  .btn:disabled { opacity: .4; }
+  nav button.on { color: var(--accent-text); background: var(--accent-soft); }
+  nav .ico { font-size: 20px; line-height: 1; position: relative; }
+  nav .badge {
+    position: absolute; top: -5px; inset-inline-start: -9px;
+    background: var(--danger); color: #fff; font-size: 10px; font-weight: 700;
+    min-width: 17px; height: 17px; border-radius: 999px;
+    display: grid; place-items: center; padding: 0 3px;
+  }
 
   /* ---------- modal ---------- */
-  .overlay {
-    position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.45);
-    display: flex; align-items: flex-end; justify-content: center;
-  }
+  .overlay { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
   .overlay[hidden] { display: none; }
   .sheet {
     background: var(--card); width: 100%; max-width: 520px;
     border-radius: 18px 18px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
     max-height: 88vh; overflow-y: auto;
   }
-  @media (min-width: 560px) {
-    .overlay { align-items: center; }
-    .sheet { border-radius: 18px; }
-  }
+  @media (min-width: 560px) { .overlay { align-items: center; } .sheet { border-radius: 18px; } }
   .sheet h2 { margin: 0 0 14px; font-size: 17px; }
   .field { margin-bottom: 13px; }
   .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
@@ -162,59 +221,70 @@
   .row { display: flex; gap: 9px; }
   .row > * { flex: 1; }
   .sheet-actions { display: flex; gap: 9px; margin-top: 16px; }
-  .sheet-actions .btn { flex: 1; text-align: center; }
+  .btn { padding: 11px 16px; border-radius: 11px; font-weight: 600; font-size: 14px; background: var(--accent); color: #fff; text-align: center; flex: 1; }
+  .btn.ghost { background: var(--bg); color: var(--text); border: 1px solid var(--line); }
+  .btn.danger { background: var(--danger); }
   .link-danger { color: var(--danger); font-size: 14px; font-weight: 600; }
   details { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 6px; }
   summary { cursor: pointer; font-size: 14px; font-weight: 600; }
   .note { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin: 10px 0; }
-  code { background: var(--bg); padding: 1px 5px; border-radius: 5px; font-size: 12px; }
 
   /* ---------- toast ---------- */
   .toast {
-    position: fixed; inset-inline: 14px; bottom: calc(78px + env(safe-area-inset-bottom));
+    position: fixed; inset-inline: 14px; bottom: calc(84px + env(safe-area-inset-bottom));
     z-index: 80; background: #1f2937; color: #fff;
     border-radius: 12px; padding: 12px 15px; box-shadow: var(--shadow);
     display: flex; align-items: center; gap: 12px; font-size: 14px;
     max-width: 480px; margin: 0 auto;
   }
   .toast[hidden] { display: none; }
-  .toast button { color: #6ee7a8; font-weight: 700; }
 </style>
 </head>
 <body>
 
 <header>
   <div class="bar">
-    <h1>רשימת קניות</h1>
+    <h1 id="title">רשימת קניות</h1>
     <div class="status"><span class="dot" id="dot"></span><span id="statusText">מקומי</span></div>
     <button class="icon-btn" id="btnSettings" aria-label="הגדרות">⚙️</button>
   </div>
-  <div class="composer">
-    <textarea id="input" rows="1" placeholder="מה צריך לקנות? למשל: חלב, 2 לחמים ובננות" enterkeyhint="done"></textarea>
-    <button class="add-btn" id="btnAdd" aria-label="הוסף">+</button>
+
+  <div class="composer-wrap" id="composerWrap">
+    <div class="composer">
+      <textarea id="input" rows="1" placeholder="מה צריך לקנות? למשל: חלב, 2 לחמים ובננות" enterkeyhint="done"></textarea>
+      <button class="add-btn" id="btnAdd" aria-label="הוסף">+</button>
+    </div>
+    <div class="suggest" id="suggest"></div>
+    <div class="hint">כמה פריטים בבת אחת · כמויות: <code>2 לחם</code> · הסרה: <code>-חלב</code></div>
   </div>
-  <div class="hint">אפשר כמה פריטים בבת אחת · כמויות: <code>2 לחם</code> · מחיקה: <code>-חלב</code></div>
 </header>
 
-<main id="list"></main>
+<main id="view"></main>
 
-<div class="bottom">
-  <div class="summary" id="summary"></div>
-  <button class="btn ghost" id="btnClear">סיימתי קנייה</button>
-</div>
+<nav>
+  <button id="tabList" class="on">
+    <span class="ico">📋<span class="badge" id="navBadge" hidden></span></span>
+    <span>הרשימה שלי</span>
+  </button>
+  <button id="tabCatalog">
+    <span class="ico">➕</span>
+    <span>הוספת מוצרים</span>
+  </button>
+</nav>
 
-<div class="toast" id="toast" hidden>
-  <span id="toastText"></span>
-  <button id="toastAction" hidden></button>
-</div>
+<div class="toast" id="toast" hidden><span id="toastText"></span></div>
 
-<!-- edit item sheet -->
+<!-- item sheet -->
 <div class="overlay" id="editOverlay" hidden>
   <div class="sheet">
-    <h2>עריכת פריט</h2>
+    <h2 id="editTitle">עריכת פריט</h2>
     <div class="field">
       <label for="editName">שם</label>
       <input id="editName" type="text" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="editNote">הערה (למשל: 3% דווקא, מותג מסוים)</label>
+      <input id="editNote" type="text" autocomplete="off" placeholder="בלי הערה">
     </div>
     <div class="row">
       <div class="field">
@@ -230,13 +300,25 @@
       <label for="editCat">מדור בסופר</label>
       <select id="editCat"></select>
     </div>
-    <div class="note" id="editLearnNote"></div>
+    <div class="note">שינוי מדור נשמר ויחול גם בפעם הבאה שהפריט הזה יתווסף.</div>
     <div class="sheet-actions">
       <button class="btn ghost" id="editCancel">ביטול</button>
       <button class="btn" id="editSave">שמירה</button>
     </div>
     <div style="text-align:center;margin-top:14px">
       <button class="link-danger" id="editDelete">מחיקת הפריט</button>
+    </div>
+  </div>
+</div>
+
+<!-- finish shopping confirm -->
+<div class="overlay" id="finishOverlay" hidden>
+  <div class="sheet">
+    <h2>לסיים את הקנייה?</h2>
+    <div class="note" id="finishText"></div>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="finishCancel">ביטול</button>
+      <button class="btn" id="finishOk">סיימתי</button>
     </div>
   </div>
 </div>
@@ -249,13 +331,11 @@
       <label for="setName">איך קוראים לך? (מוצג ליד פריטים שהוספת)</label>
       <input id="setName" type="text" autocomplete="off" placeholder="ליאור">
     </div>
-
     <details id="syncDetails">
       <summary>סנכרון משפחתי</summary>
       <div class="note">
         בלי הפרטים האלה האפליקציה עובדת מצוין — אבל רק על המכשיר הזה.
-        כדי שכל המשפחה תראה את אותה רשימה, צריך פרויקט Supabase חינמי (5 דקות, בלי כרטיס אשראי).
-        ההוראות המלאות בקובץ <code>SETUP.md</code>.
+        ההוראות המלאות בקובץ SETUP.md.
       </div>
       <div class="field">
         <label for="setUrl">Project URL</label>
@@ -267,12 +347,11 @@
       </div>
       <div class="field">
         <label for="setList">קוד הרשימה המשפחתית (זהה אצל כולם)</label>
-        <input id="setList" type="text" autocomplete="off" placeholder="mishpachat-kremer" dir="ltr">
+        <input id="setList" type="text" autocomplete="off" placeholder="mishpacha-1234" dir="ltr">
       </div>
       <button class="btn ghost" id="btnTest" style="width:100%">בדיקת חיבור</button>
       <div class="note" id="testResult"></div>
     </details>
-
     <div class="sheet-actions">
       <button class="btn ghost" id="setCancel">ביטול</button>
       <button class="btn" id="setSave">שמירה</button>
@@ -291,38 +370,89 @@ const FINALS = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
    1. מדורי הסופר — לפי סדר המסלול הטבעי בחנות
    ========================================================================= */
 const CATS = [
-  { id: "produce",  name: "פירות וירקות",     icon: "🥬" },
-  { id: "bakery",   name: "מאפייה ולחמים",     icon: "🥖" },
-  { id: "dairy",    name: "מוצרי חלב וביצים",  icon: "🥛" },
-  { id: "meat",     name: "בשר, עוף ודגים",    icon: "🍗" },
-  { id: "frozen",   name: "קפואים",            icon: "🧊" },
-  { id: "pantry",   name: "שימורים ובישול",    icon: "🥫" },
-  { id: "dry",      name: "יבשים, פסטה ודגנים", icon: "🍝" },
-  { id: "snacks",   name: "חטיפים וממתקים",    icon: "🍫" },
-  { id: "drinks",   name: "משקאות",            icon: "🥤" },
-  { id: "clean",    name: "ניקיון וחד-פעמי",   icon: "🧻" },
-  { id: "care",     name: "טיפוח ופארם",       icon: "🧴" },
-  { id: "baby",     name: "תינוקות",           icon: "👶" },
-  { id: "other",    name: "אחר",               icon: "🛒" }
+  { id: "produce", name: "פירות וירקות",      icon: "🥬" },
+  { id: "bakery",  name: "מאפייה ולחמים",      icon: "🥖" },
+  { id: "dairy",   name: "מוצרי חלב וביצים",   icon: "🥛" },
+  { id: "meat",    name: "בשר, עוף ודגים",     icon: "🍗" },
+  { id: "frozen",  name: "קפואים",             icon: "🧊" },
+  { id: "pantry",  name: "שימורים ובישול",     icon: "🥫" },
+  { id: "dry",     name: "יבשים, פסטה ודגנים", icon: "🍝" },
+  { id: "snacks",  name: "חטיפים וממתקים",     icon: "🍫" },
+  { id: "drinks",  name: "משקאות",             icon: "🥤" },
+  { id: "clean",   name: "ניקיון וחד-פעמי",    icon: "🧻" },
+  { id: "care",    name: "טיפוח ופארם",        icon: "🧴" },
+  { id: "baby",    name: "תינוקות",            icon: "👶" },
+  { id: "other",   name: "אחר",                icon: "🛒" }
 ];
 const CAT_BY_ID = Object.fromEntries(CATS.map(c => [c.id, c]));
 
-/* מילון מוצרים. מפתח קצר (עד 3 אותיות) נבדק כתחילת מילה בלבד,
-   ארוך יותר נבדק כמחרוזת חלקית. ההתאמה הארוכה ביותר מנצחת. */
+/* קטלוג המוצרים הנפוצים — הבסיס ללשונית "הוספת מוצרים" */
+const CATALOG = {
+  produce: [["עגבניה","🍅"],["עגבניות שרי","🍒"],["מלפפון","🥒"],["פלפל","🫑"],["בצל","🧅"],
+    ["שום","🧄"],["תפוחי אדמה","🥔"],["בטטה","🍠"],["גזר","🥕"],["חסה","🥬"],["כרוב","🥬"],
+    ["ברוקולי","🥦"],["כרובית","🥦"],["קישוא","🥒"],["חציל","🍆"],["אבוקדו","🥑"],["פטריות","🍄"],
+    ["תירס","🌽"],["לימון","🍋"],["תפוז","🍊"],["בננה","🍌"],["תפוח","🍎"],["ענבים","🍇"],
+    ["תותים","🍓"],["אבטיח","🍉"],["מלון","🍈"],["אננס","🍍"],["עשבי תיבול","🌿"]],
+
+  bakery: [["לחם","🍞"],["לחם אחיד","🍞"],["לחמניות","🥖"],["פיתות","🥙"],["חלה","🥖"],
+    ["בגט","🥖"],["טורטיות","🌯"],["פרוסות טוסט","🍞"],["בורקס","🥐"],["קרואסון","🥐"]],
+
+  dairy: [["חלב","🥛"],["ביצים","🥚"],["גבינה צהובה","🧀"],["קוטג","🥣"],["גבינה לבנה","🥣"],
+    ["גבינת שמנת","🧀"],["מוצרלה","🧀"],["פטה","🧀"],["בולגרית","🧀"],["יוגורט","🍦"],
+    ["מעדנים","🍮"],["חמאה","🧈"],["שמנת לבישול","🍶"],["שמנת מתוקה","🍰"],["שוקו","🥤"],["טופו","🧊"]],
+
+  meat: [["עוף שלם","🍗"],["חזה עוף","🍗"],["שוקיים","🍗"],["כנפיים","🍗"],["בשר טחון","🥩"],
+    ["אנטריקוט","🥩"],["שניצל","🍤"],["נקניקיות","🌭"],["פסטרמה","🥓"],["סלמון","🐟"],
+    ["אמנון","🐠"],["טונה טרייה","🐟"]],
+
+  frozen: [["ירקות קפואים","🧊"],["אפונה קפואה","🟢"],["גלידה","🍨"],["מלאווח","🥞"],
+    ["ג׳חנון","🥐"],["פיצה קפואה","🍕"],["קרח","🧊"],["ארטיק","🍡"]],
+
+  pantry: [["שמן זית","🫗"],["שמן קנולה","🫗"],["חומץ","🧴"],["רסק עגבניות","🥫"],["קטשופ","🍅"],
+    ["מיונז","🥄"],["חרדל","🌭"],["טחינה","🥣"],["חומוס","🥙"],["זיתים","🫒"],
+    ["מלפפונים חמוצים","🥒"],["טונה בשימורים","🐟"],["מלח","🧂"],["פלפל שחור","🌶️"],
+    ["פפריקה","🌶️"],["תבלינים","🧂"],["סוכר","⚪"],["קמח","🌾"],["שמרים","🍞"],["דבש","🍯"],
+    ["ריבה","🍓"],["שוקולד למריחה","🍫"]],
+
+  dry: [["פסטה","🍝"],["ספגטי","🍝"],["אורז","🍚"],["קוסקוס","🍚"],["פתיתים","🍚"],["קינואה","🌾"],
+    ["עדשים","🫘"],["שעועית","🫘"],["גרגירי חומוס","🫘"],["שיבולת שועל","🥣"],["קורנפלקס","🥣"],
+    ["גרנולה","🥣"],["אגוזים","🥜"],["שקדים","🌰"],["בוטנים","🥜"],["צימוקים","🍇"]],
+
+  snacks: [["שוקולד","🍫"],["עוגיות","🍪"],["במבה","🥜"],["ביסלי","🥨"],["חטיפים מלוחים","🥨"],
+    ["צ׳יפס","🍟"],["קרקרים","🍘"],["סוכריות","🍬"],["מסטיק","🍬"],["וופלים","🧇"]],
+
+  drinks: [["מים","💧"],["סודה","🫧"],["קולה","🥤"],["קולה זירו","🥤"],["מיץ תפוזים","🧃"],
+    ["מיץ ענבים","🧃"],["לימונדה","🍋"],["בירה","🍺"],["יין","🍷"],["קפה","☕"],
+    ["נס קפה","☕"],["תה","🫖"]],
+
+  clean: [["נייר טואלט","🧻"],["מגבות נייר","📜"],["מגבונים","💦"],["נוזל כלים","🧼"],
+    ["אבקת כביסה","🧺"],["מרכך כביסה","🧴"],["אקונומיקה","🧴"],["שקיות זבל","🗑️"],
+    ["ניילון נצמד","🌯"],["נייר כסף","💿"],["נייר אפייה","📄"],["ספוגים","🧽"],
+    ["מפיות","🧻"],["כלים חד פעמיים","🍽️"]],
+
+  care: [["שמפו","🧴"],["מרכך שיער","🧴"],["סבון רחצה","🧼"],["משחת שיניים","🪥"],
+    ["מברשת שיניים","🪥"],["דאודורנט","🧴"],["סכיני גילוח","🪒"],["קרם גוף","🧴"],
+    ["אקמול","💊"],["ויטמינים","💊"],["פלסטרים","🩹"]],
+
+  baby: [["חיתולים","👶"],["מגבוני תינוק","💦"],["מטרנה","🍼"],["דייסה","🥣"],["מוצץ","🍼"]]
+};
+
+/* מילון לזיהוי מדור מטקסט חופשי */
 const DICT = {
   produce: ["עגבני","מלפפון","בצל","שום","תפוח אדמה","תפוא","גזר","חסה","כרוב","כרובית","ברוקולי",
     "פלפל אדום","פלפל ירוק","פלפלים","חציל","קישוא","דלעת","בטטה","סלרי","פטרוזיליה","כוסברה","שמיר",
     "נענע","בזיליקום","תרד","רוקט","תירס","שעועית ירוקה","אפונה","פטריות","לימון","תפוז","קלמנטינ",
     "אשכולית","בננ","תפוח","אגס","ענב","אבטיח","מלון","אפרסק","נקטרינ","שזיף","משמש","תות","אוכמני",
     "פטל","דובדבן","רימון","אבוקדו","מנגו","אננס","קיווי","תמר","תאנ","פומלה","ג'ינג'ר","זנגביל",
-    "צנון","סלק","לפת","קולרבי","ארטישוק","אספרגוס","במיה","שומר","כרישה","נבטים","ירקות","פירות"],
+    "צנון","סלק","לפת","קולרבי","ארטישוק","אספרגוס","במיה","שומר","כרישה","נבטים","ירקות","פירות",
+    "עשבי תיבול"],
 
-  bakery: ["לחם","לחמני","פיתה","פיתות","בגט","חלה","לאפה","טורטיי","קרואסון","בורקס","מאפה","רוגלך",
-    "בייגל","מצה","מצות","חלות","טוסט","פרוסות","עוגת שמרים","דניש","באגט"],
+  bakery: ["לחם","לחמני","פיתה","פיתות","בגט","חלה","חלות","לאפה","טורטיי","קרואסון","בורקס","מאפה",
+    "רוגלך","בייגל","מצה","מצות","טוסט","פרוסות","עוגת שמרים","דניש","באגט"],
 
   dairy: ["חלב","ביצים","ביצה","גבינה","גבינת","קוטג","שמנת","יוגורט","לבן","אשל","גיל","דנונה","מילקי",
     "פטה","מוצרלה","צהובה","בולגרית","ריקוטה","מסקרפונה","קממבר","גאודה","עמק","טוב טעם","חמאה","מרגרינ",
-    "שוקו","יופלה","פרו יוגורט","אקטימל","טופו","חלב סויה","חלב שקדים","חלב שיבולת","שמנת חמוצה",
+    "שוקו","יופלה","אקטימל","טופו","חלב סויה","חלב שקדים","חלב שיבולת","שמנת חמוצה","מעדן",
     "לברכה","קרם חמוץ","גבינה לבנה","סקי","דני"],
 
   meat: ["עוף","חזה עוף","שוקיים","כנפיים","כרעיים","פרגית","הודו","בשר","בקר","טחון","אנטריקוט","סטייק",
@@ -334,9 +464,9 @@ const DICT = {
 
   pantry: ["שמן","שמן זית","קנולה","חומץ","רסק","רוטב","קטשופ","מיונז","חרדל","חומוס","טחינה","סילאן",
     "דבש","ריבה","נוטלה","ממרח","חמוצים","מלפפונים חמוצים","מלפפון חמוץ","זיתים","טונה","סרדינים",
-    "מלח","פלפל שחור","פפריקה","כמון",
-    "כורכום","קינמון","אורגנו","תבלין","אבקת מרק","מרק","סוכר","קמח","שמרים","אבקת אפייה","סודה לשתייה",
-    "וניל","קורנפלור","סויה","טריאקי","חלב קוקוס","שמן קוקוס","פסטו","הריסה","שקדי מרק"],
+    "מלח","פלפל שחור","פפריקה","כמון","כורכום","קינמון","אורגנו","תבלין","אבקת מרק","מרק","סוכר",
+    "קמח","שמרים","אבקת אפייה","סודה לשתייה","וניל","קורנפלור","סויה","טריאקי","חלב קוקוס",
+    "שמן קוקוס","פסטו","הריסה","שוקולד למריחה"],
 
   dry: ["אורז","פסטה","ספגטי","פנה","נודלס","פתיתים","קוסקוס","בורגול","קינואה","עדשים","גרגירי חומוס",
     "שעועית","שיבולת שועל","קוואקר","קורנפלקס","גרנולה","דגני בוקר","אגוזים","שקדים","אגוזי מלך","קשיו",
@@ -348,18 +478,30 @@ const DICT = {
   drinks: ["מים","סודה","קולה","ספרייט","פאנטה","מיץ","פריגת","טמפו","בירה","יין","וודקה","ערק","וויסקי",
     "קפה","נס קפה","תה","משקה","אנרגיה","רד בול","לימונדה","שתייה","קנקן","נסקפה"],
 
-  clean: ["סבון כלים","אקונומיקה","מרכך כביסה","אבקת כביסה","ג'ל כביסה","סנו","ניקוי","מטהר","נייר טואלט",
-    "מגבות נייר","מגבונים","שקיות אשפה","שקיות","חד פעמי","חד-פעמי","צלחות","כוסות","סכום","מפיות",
-    "ניילון נצמד","אלומיניום","נייר אפייה","ספוג","סקוטש","מטלית","מגב","מטאטא","כפפות","קלוריקס",
-    "אריאל","פרסיל","בדים","מרכך"],
+  clean: ["סבון כלים","נוזל כלים","אקונומיקה","מרכך כביסה","אבקת כביסה","ג'ל כביסה","סנו","ניקוי",
+    "מטהר","נייר טואלט","מגבות נייר","מגבונים","שקיות אשפה","שקיות זבל","שקיות","חד פעמי","חד-פעמי",
+    "צלחות","כוסות","סכום","מפיות","ניילון נצמד","אלומיניום","נייר כסף","נייר אפייה","ספוג","סקוטש",
+    "מטלית","מגב","מטאטא","כפפות","קלוריקס","אריאל","פרסיל","מרכך"],
 
   care: ["שמפו","מרכך שיער","סבון","ג'ל רחצה","דאודורנט","משחת שיניים","מברשת שיניים","חוט דנטלי",
     "סכיני גילוח","קצף גילוח","קרם","תחליב","בושם","פדים","טמפונים","תחבושות","ויטמין","אקמול","נורופן",
-    "אדוויל","פלסטר","אלכוהול ג'ל","מי פה","דיאודורנט","קונדומים"],
+    "אדוויל","פלסטר","אלכוהול ג'ל","מי פה","דיאודורנט"],
 
-  baby: ["חיתולים","טיטולים","מגבוני תינוק","מטרנה","סימילק","דייסה","גרבר","מוצץ","בקבוק תינוק",
-    "מטרנה","סימילאק","תינוק"]
+  baby: ["חיתולים","טיטולים","מגבוני תינוק","מטרנה","סימילק","סימילאק","דייסה","גרבר","מוצץ",
+    "בקבוק תינוק","תינוק"]
 };
+
+/** מסיר ניקוד, גרשיים, אותיות סופיות ורווחים כפולים */
+function normalize(s) {
+  return String(s)
+    .replace(/[֑-ׇ]/g, "")
+    .replace(/["'׳״]/g, "")
+    .replace(/[.,!?;:()]/g, " ")
+    .replace(/[ךםןףץ]/g, c => FINALS[c])
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
 
 /* אינדקס שטוח, ממוין מהמפתח הארוך לקצר — כדי ש"חלב שקדים" ינצח את "שקדים".
    exact=true פירושו שההתאמה חייבת להתחיל מילה (למפתחות קצרים ולגזעי ריבוי). */
@@ -369,73 +511,78 @@ for (const [cat, words] of Object.entries(DICT)) {
     const kw = normalize(w);
     if (!kw) continue;
     KEYWORDS.push({ kw, cat, exact: kw.length <= 3 });
-    // ריבוי עברי בסיומת ה' -> ות: "בירה"/"בירות", "גבינה"/"גבינות"
     if (kw.endsWith("ה")) {
       const stem = kw.slice(0, -1);
       if (stem.length >= 3) KEYWORDS.push({ kw: stem, cat, exact: true });
     }
   }
 }
+/* שמות הקטלוג הם התאמות מדויקות וחזקות — הם נכנסים גם הם לאינדקס */
+const CATALOG_FLAT = [];
+const EMOJI_BY_KEY = {};
+for (const [cat, list] of Object.entries(CATALOG)) {
+  for (const [name, emoji] of list) {
+    CATALOG_FLAT.push({ name, emoji, cat });
+    const kw = normalize(name);
+    EMOJI_BY_KEY[kw] = emoji;
+    // אותו כלל כמו במילון: מפתח קצר חייב להתחיל מילה, אחרת "מים" יתפוס בתוך "לחמים"
+    KEYWORDS.push({ kw, cat, exact: kw.length <= 3 });
+  }
+}
 KEYWORDS.sort((a, b) => b.kw.length - a.kw.length);
 
 const UNITS = [
-  { v: "",       label: "יח׳" },
-  { v: 'ק"ג',    label: 'ק"ג' },
-  { v: "גרם",    label: "גרם" },
-  { v: "ליטר",   label: "ליטר" },
-  { v: "חבילה",  label: "חבילה" },
-  { v: "בקבוק",  label: "בקבוק" },
-  { v: "קופסה",  label: "קופסה" },
-  { v: "שקית",   label: "שקית" },
-  { v: "מארז",   label: "מארז" }
+  { v: "",      label: "יח׳" },   { v: 'ק"ג',   label: 'ק"ג' },
+  { v: "גרם",   label: "גרם" },   { v: "ליטר",  label: "ליטר" },
+  { v: "חבילה", label: "חבילה" }, { v: "בקבוק", label: "בקבוק" },
+  { v: "קופסה", label: "קופסה" }, { v: "שקית",  label: "שקית" },
+  { v: "מארז",  label: "מארז" }
 ];
 const UNIT_ALIASES = {
   'ק"ג': 'ק"ג', "קג": 'ק"ג', "קילו": 'ק"ג', "קילוגרם": 'ק"ג', "קילוגרמים": 'ק"ג',
-  "גרם": "גרם", "גר": "גרם",
-  "ליטר": "ליטר", "ליטרים": "ליטר", "ל": "ליטר",
+  "גרם": "גרם", "גר": "גרם", "ליטר": "ליטר", "ליטרים": "ליטר",
   "חבילה": "חבילה", "חבילות": "חבילה", "חב": "חבילה",
   "בקבוק": "בקבוק", "בקבוקים": "בקבוק",
   "קופסה": "קופסה", "קופסאות": "קופסה", "קופסת": "קופסה",
-  "שקית": "שקית", "שקיות": "שקית",
-  "מארז": "מארז", "מארזים": "מארז",
+  "שקית": "שקית", "שקיות": "שקית", "מארז": "מארז", "מארזים": "מארז",
   "יח": "", "יחידה": "", "יחידות": "", "יח׳": "", "יח'": ""
 };
-
 const NUM_WORDS = {
   "חצי": 0.5, "אחד": 1, "אחת": 1, "שני": 2, "שתי": 2, "שניים": 2, "שתיים": 2, "זוג": 2,
   "שלוש": 3, "שלושה": 3, "ארבע": 4, "ארבעה": 4, "חמש": 5, "חמישה": 5, "שש": 6, "שישה": 6,
   "שבע": 7, "שבעה": 7, "שמונה": 8, "תשע": 9, "תשעה": 9, "עשר": 10, "עשרה": 10,
   "תריסר": 12, "שישייה": 6
 };
-
-/* מילים שאפשר לזרוק מההודעה בלי לפגוע בשם המוצר */
 const FILLER = ["בבקשה","צריך","צריכים","צריכה","תביא","תביאי","תביאו","תוסיף","תוסיפי","תוסיפו",
   "להוסיף","לקנות","נגמר","נגמרו","אין לנו","אין","גם","עוד","קנה","קני","תקנה","תקני","נא","אנא"];
 const REMOVE_PREFIXES = ["בלי ","מחק ","מחקי ","הסר ","הסירי ","תמחק ","תמחקי ","להוריד ","אין צורך ב","קניתי "];
 
 /* =========================================================================
-   2. מצב האפליקציה
+   2. מצב
    ========================================================================= */
-const LS_CFG = "sl.cfg", LS_ITEMS = "sl.items", LS_QUEUE = "sl.queue", LS_LEARN = "sl.learn";
+const LS_CFG = "sl.cfg", LS_ITEMS = "sl.items", LS_QUEUE = "sl.queue",
+      LS_LEARN = "sl.learn", LS_STATS = "sl.stats";
 
 const state = {
   cfg: load(LS_CFG, { name: "", url: "", key: "", listId: "" }),
   items: load(LS_ITEMS, []),
   queue: load(LS_QUEUE, []),
-  learned: load(LS_LEARN, {}),   // שם מנורמל -> מדור שנבחר ידנית
-  syncState: "local",            // local | ok | pending | err
-  editingId: null,
-  lastCleared: null
+  learned: load(LS_LEARN, {}),
+  stats: load(LS_STATS, []),      // [{name, category, emoji, count, last_bought}]
+  tab: "list",
+  search: "",
+  syncState: "local",
+  editingId: null
 };
 
 function load(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch { return fallback; }
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+  catch { return fallback; }
 }
-function save(key, val) {
-  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
+function persist() {
+  save(LS_ITEMS, state.items); save(LS_QUEUE, state.queue);
+  save(LS_LEARN, state.learned); save(LS_STATS, state.stats);
 }
 const isSynced = () => !!(state.cfg.url && state.cfg.key && state.cfg.listId);
 
@@ -447,88 +594,60 @@ function uuid() {
 }
 
 /* =========================================================================
-   3. ניתוח טקסט חופשי -> פריטים
+   3. ניתוח טקסט חופשי
    ========================================================================= */
-
-/** מסיר ניקוד, גרשיים, אותיות סופיות ורווחים כפולים */
-function normalize(s) {
-  return s
-    .replace(/[֑-ׇ]/g, "")
-    .replace(/["'׳״]/g, "")
-    .replace(/[.,!?;:()]/g, " ")
-    .replace(/[ךםןףץ]/g, c => FINALS[c])
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
-}
-
-/** מפתח למניעת כפילויות: בלי ה' הידיעה ובלי רווחים מיותרים */
 function dedupeKey(name) {
-  let n = normalize(name);
-  n = n.replace(/^ה(?=[א-ת]{2,})/, "");
-  return n;
+  return normalize(name).replace(/^ה(?=[א-ת]{2,})/, "");
 }
+function isWordStart(text, idx) { return idx === 0 || /\s/.test(text[idx - 1]); }
 
-function isWordStart(text, idx) {
-  return idx === 0 || /\s/.test(text[idx - 1]);
-}
-
-/** מוצא את המדור לפי המילון (התאמה ארוכה מנצחת) */
 function categorize(name) {
-  const n = normalize(name);
   const learnedCat = state.learned[dedupeKey(name)];
   if (learnedCat && CAT_BY_ID[learnedCat]) return learnedCat;
-
+  const n = normalize(name);
   for (const { kw, cat, exact } of KEYWORDS) {
     let idx = n.indexOf(kw);
     while (idx !== -1) {
-      // מילות מפתח קצרות חייבות להתחיל מילה, כדי למנוע התאמות שווא
       if (!exact || isWordStart(n, idx)) return cat;
       idx = n.indexOf(kw, idx + 1);
     }
   }
   return "other";
 }
+function emojiFor(name, cat) {
+  return EMOJI_BY_KEY[normalize(name)] || (CAT_BY_ID[cat] ? CAT_BY_ID[cat].icon : "🛒");
+}
 
 const unitOf = w => (w === undefined ? undefined : UNIT_ALIASES[w.replace(/["'׳״]/g, "")]);
 
-/** מחלץ כמות ויחידה מתוך טקסט של פריט בודד */
 function extractQty(text) {
   let t = text.trim();
   let qty = 1, unit = "", found = false;
 
-  // צורת "x2" / "*3" בסוף
   const mult = t.match(/[x×*]\s*(\d+(?:\.\d+)?)\s*$/i);
   if (mult) { qty = parseFloat(mult[1]); t = t.slice(0, mult.index).trim(); found = true; }
 
   let words = t.split(/\s+/).filter(Boolean);
-
-  // מספר או מילת מספר בתחילת המחרוזת: "2 לחם", "שני לחמים", "חצי קילו גבינה"
   if (words.length > 1) {
     if (/^\d+(?:\.\d+)?$/.test(words[0])) { qty = parseFloat(words[0]); words.shift(); found = true; }
     else if (NUM_WORDS[words[0]] !== undefined) { qty = NUM_WORDS[words[0]]; words.shift(); found = true; }
   }
-
-  // יחידה אופציונלית מיד אחרי המספר
   if (found && words.length > 1) {
     const u = unitOf(words[0]);
     if (u !== undefined) {
       const without = words.slice(1).join(" ");
       // לא בולעים מילה שהיא חלק משם המוצר עצמו ("2 שקיות אשפה")
       if (categorize(without) !== "other" || categorize(words.join(" ")) === "other") {
-        unit = u;
-        words.shift();
+        unit = u; words.shift();
       }
     }
   }
   t = words.join(" ");
 
-  // מספר בסוף: "חלב 2" — רק אם לא נמצאה כמות קודם
   if (!found) {
     const tail = t.match(/^(.+?)\s+(\d+(?:\.\d+)?)$/);
     if (tail) { qty = parseFloat(tail[2]); t = tail[1].trim(); }
   }
-
   if (!qty || qty <= 0 || !isFinite(qty)) qty = 1;
   return { name: t, qty, unit };
 }
@@ -540,28 +659,17 @@ function stripFiller(text) {
   }
   return t.replace(/\s+/g, " ").trim();
 }
+const looksLikeProduct = s => categorize(s) !== "other";
 
-/** האם המחרוזת נראית כמו מוצר מוכר? משמש להחלטה אם לפצל על "ו" */
-function looksLikeProduct(s) {
-  return categorize(s) !== "other";
-}
-
-/** מפרק הודעה חופשית לרשימת {name, qty, unit, remove} */
 function parseMessage(raw) {
   const results = [];
-  const chunks = raw
-    .split(/[\n,;،+]+/)
-    .map(s => s.trim())
-    .filter(Boolean);
+  const chunks = raw.split(/[\n,;،+]+/).map(s => s.trim()).filter(Boolean);
 
-  for (let chunk of chunks) {
-    // פיצול על ו' החיבור — רק אם שני הצדדים נראים כמו מוצרים
+  for (const chunk of chunks) {
     const conj = chunk.split(/\sו(?=[א-ת0-9])/);
-    const parts = (conj.length > 1 && conj.every(p => looksLikeProduct(p.trim())))
-      ? conj
-      : [chunk];
+    const parts = (conj.length > 1 && conj.every(p => looksLikeProduct(p.trim()))) ? conj : [chunk];
 
-    for (let part of parts) {
+    for (const part of parts) {
       let text = stripFiller(part);
       if (!text) continue;
 
@@ -575,7 +683,6 @@ function parseMessage(raw) {
       const { name, qty, unit } = extractQty(text);
       const clean = name.trim();
       if (!clean || clean.length > 60) continue;
-
       results.push({ name: clean, qty, unit, remove, category: categorize(clean) });
     }
   }
@@ -583,28 +690,50 @@ function parseMessage(raw) {
 }
 
 /* =========================================================================
-   4. פעולות על הרשימה
+   4. פעולות
    ========================================================================= */
-
-/** מאחד פריט חדש עם קיים, אם יש כזה */
-function findMergeTarget(parsed) {
-  const key = dedupeKey(parsed.name);
-  // התאמה מדויקת
+function findMergeTarget(p) {
+  const key = dedupeKey(p.name);
   let hit = state.items.find(it => !it.done && dedupeKey(it.name) === key);
   if (hit) return hit;
-  // אחד מכיל את השני ("חלב" מול "חלב 3%") — המפורט יותר מנצח
   hit = state.items.find(it => {
     if (it.done) return false;
     const k = dedupeKey(it.name);
-    return (k.startsWith(key + " ") || key.startsWith(k + " ")) && it.category === parsed.category;
+    return (k.startsWith(key + " ") || key.startsWith(k + " ")) && it.category === p.category;
   });
   return hit || null;
+}
+
+function newRow(p) {
+  return {
+    id: uuid(),
+    list_id: state.cfg.listId || "local",
+    name: p.name, qty: p.qty, unit: p.unit || "",
+    category: p.category, emoji: p.emoji || emojiFor(p.name, p.category),
+    done: false, note: "",
+    added_by: state.cfg.name || "",
+    created_at: new Date().toISOString()
+  };
+}
+
+/** הוספת פריט בודד (מהקטלוג או מהצעה) */
+function addOne(name, category, emoji, qty) {
+  const p = { name, category: category || categorize(name), qty: qty || 1, unit: "" };
+  p.emoji = emoji || emojiFor(name, p.category);
+  const target = findMergeTarget(p);
+  if (target) {
+    applyPatch(target.id, { qty: (target.qty || 1) + p.qty });
+  } else {
+    const row = newRow(p);
+    state.items.push(row);
+    enqueue({ t: "add", row });
+  }
+  persist();
 }
 
 function addFromText(raw) {
   const parsed = parseMessage(raw);
   if (!parsed.length) { toast("לא זוהו מצרכים בהודעה"); return; }
-
   let added = 0, merged = 0, removed = 0;
 
   for (const p of parsed) {
@@ -615,11 +744,9 @@ function addFromText(raw) {
       if (target) { removeItem(target.id, true); removed++; }
       continue;
     }
-
     const target = findMergeTarget(p);
     if (target) {
       const patch = {};
-      // השם המפורט יותר שורד
       if (p.name.length > target.name.length) patch.name = p.name;
       if (!target.unit || target.unit === p.unit) {
         patch.qty = (target.qty || 1) + p.qty;
@@ -628,25 +755,14 @@ function addFromText(raw) {
       applyPatch(target.id, patch);
       merged++;
     } else {
-      const row = {
-        id: uuid(),
-        list_id: state.cfg.listId || "local",
-        name: p.name,
-        qty: p.qty,
-        unit: p.unit,
-        category: p.category,
-        done: false,
-        added_by: state.cfg.name || "",
-        created_at: new Date().toISOString()
-      };
+      p.emoji = emojiFor(p.name, p.category);
+      const row = newRow(p);
       state.items.push(row);
       enqueue({ t: "add", row });
       added++;
     }
   }
-
-  persist();
-  render();
+  persist(); render();
   const bits = [];
   if (added) bits.push(added + " נוספו");
   if (merged) bits.push(merged + " אוחדו");
@@ -656,64 +772,60 @@ function addFromText(raw) {
 }
 
 function applyPatch(id, patch) {
-  if (!Object.keys(patch).length) return;
+  if (!patch || !Object.keys(patch).length) return;
   const it = state.items.find(x => x.id === id);
   if (!it) return;
   Object.assign(it, patch);
   enqueue({ t: "patch", id, patch });
   persist();
 }
-
 function removeItem(id, silent) {
   state.items = state.items.filter(x => x.id !== id);
   enqueue({ t: "del", id });
   persist();
   if (!silent) { render(); sync(); }
 }
-
 function toggleItem(id) {
   const it = state.items.find(x => x.id === id);
   if (!it) return;
   applyPatch(id, { done: !it.done });
-  render();
-  sync();
+  render(); sync();
+}
+function changeQty(id, delta) {
+  const it = state.items.find(x => x.id === id);
+  if (!it) return;
+  const next = (it.qty || 1) + delta;
+  if (next < 1) { removeItem(id); return; }
+  applyPatch(id, { qty: next });
+  render(); sync();
 }
 
-function clearDone() {
+/** סיום קנייה: מתעד את מה שנקנה ואז מוחק. ההיסטוריה היא הבסיס להצעות. */
+function finishShopping() {
   const done = state.items.filter(x => x.done);
-  if (!done.length) { toast("אין פריטים מסומנים"); return; }
-  state.lastCleared = done;
+  if (!done.length) return;
+
+  if (!isSynced()) bumpLocalStats(done);   // במצב מסונכרן השרת מתעד בעצמו
   state.items = state.items.filter(x => !x.done);
-  enqueue({ t: "delDone" });
-  persist();
-  render();
-  toast(done.length + " פריטים נוקו", "בטל", undoClear);
+  enqueue({ t: "finish" });
+  persist(); render();
+  toast(done.length + " פריטים נקנו ותועדו");
   sync();
 }
-
-function undoClear() {
-  if (!state.lastCleared) return;
-  for (const row of state.lastCleared) {
-    state.items.push(row);
-    enqueue({ t: "add", row });
+function bumpLocalStats(done) {
+  const now = new Date().toISOString();
+  for (const it of done) {
+    const s = state.stats.find(x => x.name === it.name);
+    if (s) { s.count++; s.last_bought = now; if (it.emoji) s.emoji = it.emoji; }
+    else state.stats.push({ name: it.name, category: it.category, emoji: it.emoji || "", count: 1, last_bought: now });
   }
-  state.lastCleared = null;
-  persist();
-  render();
-  sync();
-}
-
-function persist() {
-  save(LS_ITEMS, state.items);
-  save(LS_QUEUE, state.queue);
-  save(LS_LEARN, state.learned);
 }
 
 /* =========================================================================
-   5. סנכרון מול Supabase (REST + polling)
+   5. סנכרון (REST + polling)
    ========================================================================= */
 function enqueue(op) {
-  if (!isSynced()) return;      // מצב מקומי בלבד — אין מה לתור
+  if (!isSynced()) return;
   state.queue.push(op);
   save(LS_QUEUE, state.queue);
 }
@@ -731,22 +843,26 @@ async function sb(path, { method = "GET", body = null, prefer = null } = {}) {
     method, headers, body: body ? JSON.stringify(body) : undefined
   });
   if (!res.ok) throw new Error("HTTP " + res.status + ": " + (await res.text()).slice(0, 200));
-  return method === "GET" ? res.json() : null;
+  if (method === "GET" || path.startsWith("rpc/")) {
+    const txt = await res.text();
+    return txt ? JSON.parse(txt) : null;
+  }
+  return null;
 }
-
 const enc = encodeURIComponent;
 
 async function flushQueue() {
   while (state.queue.length) {
     const op = state.queue[0];
     if (op.t === "add") {
-      await sb("items", { method: "POST", body: { ...op.row, list_id: state.cfg.listId }, prefer: "return=minimal,resolution=merge-duplicates" });
+      await sb("items", { method: "POST", body: { ...op.row, list_id: state.cfg.listId },
+                          prefer: "return=minimal,resolution=merge-duplicates" });
     } else if (op.t === "patch") {
       await sb("items?id=eq." + enc(op.id), { method: "PATCH", body: op.patch, prefer: "return=minimal" });
     } else if (op.t === "del") {
       await sb("items?id=eq." + enc(op.id), { method: "DELETE", prefer: "return=minimal" });
-    } else if (op.t === "delDone") {
-      await sb("items?list_id=eq." + enc(state.cfg.listId) + "&done=is.true", { method: "DELETE", prefer: "return=minimal" });
+    } else if (op.t === "finish") {
+      await sb("rpc/finish_shopping", { method: "POST", body: { p_list_id: state.cfg.listId } });
     }
     state.queue.shift();
     save(LS_QUEUE, state.queue);
@@ -755,9 +871,15 @@ async function flushQueue() {
 
 async function pull() {
   const rows = await sb("items?list_id=eq." + enc(state.cfg.listId) +
-                        "&select=id,name,qty,unit,category,done,added_by,created_at&order=created_at.asc");
+    "&select=id,name,qty,unit,category,done,note,emoji,added_by,created_at&order=created_at.asc");
   state.items = rows.map(r => ({ ...r, qty: Number(r.qty) || 1, done: !!r.done }));
+
+  const st = await sb("item_stats?list_id=eq." + enc(state.cfg.listId) +
+    "&select=name,category,emoji,count,last_bought&order=count.desc&limit=60");
+  state.stats = st.map(r => ({ ...r, count: Number(r.count) || 1 }));
+
   save(LS_ITEMS, state.items);
+  save(LS_STATS, state.stats);
 }
 
 let syncing = false;
@@ -773,9 +895,7 @@ async function sync() {
   } catch (err) {
     console.warn("sync failed:", err);
     setSyncState(state.queue.length ? "pending" : "err");
-  } finally {
-    syncing = false;
-  }
+  } finally { syncing = false; }
 }
 
 function setSyncState(s) {
@@ -783,10 +903,8 @@ function setSyncState(s) {
   const dot = document.getElementById("dot");
   const txt = document.getElementById("statusText");
   dot.className = "dot" + (s === "ok" ? " ok" : s === "pending" ? " pending" : s === "err" ? " err" : "");
-  txt.textContent = s === "ok" ? "מסונכרן"
-                  : s === "pending" ? "ממתין לרשת"
-                  : s === "err" ? "שגיאת חיבור"
-                  : "מקומי";
+  txt.textContent = s === "ok" ? "מסונכרן" : s === "pending" ? "ממתין לרשת"
+                  : s === "err" ? "שגיאת חיבור" : "מקומי";
 }
 
 let pollTimer = null;
@@ -805,22 +923,21 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, c =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
+const openCount = () => state.items.filter(i => !i.done).length;
 
-function qtyLabel(it) {
-  if (it.unit) return it.qty + " " + it.unit;
-  return it.qty > 1 ? "×" + it.qty : "";
+function stepperHtml(it) {
+  return '<div class="stepper">' +
+    '<button data-act="minus" aria-label="פחות">−</button>' +
+    '<span class="val">' + it.qty + "</span>" +
+    (it.unit ? '<span class="unit">' + esc(it.unit) + "</span>" : "") +
+    '<button data-act="plus" aria-label="עוד">+</button></div>';
 }
 
-function render() {
-  const main = document.getElementById("list");
-
+function renderList() {
   if (!state.items.length) {
-    main.innerHTML =
-      '<div class="empty"><span class="big">🛒</span>הרשימה ריקה.<br>כתבו למעלה מה צריך לקנות.</div>';
-    updateSummary();
-    return;
+    return '<div class="empty"><span class="big">🛒</span>הרשימה ריקה.<br>' +
+           'כתבו למעלה, או עברו ל"הוספת מוצרים".</div>';
   }
-
   const groups = new Map();
   for (const it of state.items) {
     const cat = CAT_BY_ID[it.category] ? it.category : "other";
@@ -829,82 +946,220 @@ function render() {
   }
 
   let html = "";
+  const doneCount = state.items.filter(i => i.done).length;
+  if (doneCount) {
+    html += '<button class="finish-btn" id="btnFinish">✅ סיימתי קנייה · ' + doneCount + " בעגלה</button>";
+  }
+
   for (const cat of CATS) {
     const items = groups.get(cat.id);
     if (!items || !items.length) continue;
-
-    // לא-מסומנים קודם, ובתוך כל קבוצה לפי סדר הוספה
-    items.sort((a, b) =>
-      (a.done === b.done)
-        ? String(a.created_at).localeCompare(String(b.created_at))
-        : (a.done ? 1 : -1));
+    items.sort((a, b) => (a.done === b.done)
+      ? String(a.created_at).localeCompare(String(b.created_at))
+      : (a.done ? 1 : -1));
 
     const open = items.filter(i => !i.done).length;
-    html += '<section class="cat">';
-    html += '<div class="cat-head"><span>' + cat.icon + '</span><span>' + esc(cat.name) + '</span>' +
-            '<span class="count">' + open + "/" + items.length + "</span></div>";
+    html += '<section class="cat"><div class="cat-head"><span>' + cat.icon + "</span><span>" +
+            esc(cat.name) + '</span><span class="count">' + open + "/" + items.length + "</span></div>";
 
     for (const it of items) {
-      const q = qtyLabel(it);
       html += '<div class="item' + (it.done ? " done" : "") + '" data-id="' + esc(it.id) + '">' +
-                '<button class="check" data-act="toggle" aria-label="סמן">' + (it.done ? "✓" : "") + "</button>" +
-                '<div class="item-body" data-act="edit">' +
-                  '<span class="item-name">' + esc(it.name) + "</span>" +
-                  (it.added_by ? '<span class="item-meta">' + esc(it.added_by) + "</span>" : "") +
-                "</div>" +
-                (q ? '<span class="qty">' + esc(q) + "</span>" : "") +
-              "</div>";
+        '<button class="check" data-act="toggle" aria-label="סמן">' + (it.done ? "✓" : "") + "</button>" +
+        '<span class="item-emoji">' + esc(it.emoji || cat.icon) + "</span>" +
+        '<div class="item-body" data-act="edit">' +
+          '<span class="item-name">' + esc(it.name) + "</span>" +
+          (it.note ? '<span class="item-note">📝 ' + esc(it.note) + "</span>" : "") +
+          (it.added_by ? '<span class="item-meta"> ' + esc(it.added_by) + "</span>" : "") +
+        "</div>" + stepperHtml(it) + "</div>";
     }
     html += "</section>";
   }
-
-  main.innerHTML = html;
-  updateSummary();
+  return html;
 }
 
-function updateSummary() {
-  const total = state.items.length;
-  const done = state.items.filter(i => i.done).length;
-  document.getElementById("summary").textContent =
-    total ? (total - done) + " לקנות · " + done + " בעגלה" : "";
-  document.getElementById("btnClear").disabled = !done;
+function prodCard(name, emoji, cat, badge) {
+  const inList = state.items.find(i => !i.done && dedupeKey(i.name) === dedupeKey(name));
+  let h = '<div class="prod' + (inList ? " in" : "") + '" data-name="' + esc(name) +
+          '" data-cat="' + esc(cat) + '" data-emoji="' + esc(emoji) + '"' +
+          (inList ? ' data-id="' + esc(inList.id) + '"' : "") + ">";
+  if (badge) h += '<span class="badge">' + esc(badge) + "</span>";
+  h += '<span class="e" data-act="addprod">' + esc(emoji) + "</span>" +
+       '<span class="n" data-act="addprod">' + esc(name) + "</span>";
+  if (inList) {
+    h += '<div class="mini"><button data-act="minus">−</button>' +
+         '<span class="v">' + inList.qty + "</span>" +
+         '<button data-act="plus">+</button></div>';
+  }
+  return h + "</div>";
 }
 
-document.getElementById("list").addEventListener("click", e => {
-  const row = e.target.closest(".item");
-  if (!row) return;
+function renderCatalog() {
+  const q = normalize(state.search);
+  let html = '<div class="search-wrap"><input id="search" type="search" placeholder="חיפוש מוצר…" ' +
+             'value="' + esc(state.search) + '" autocomplete="off"><span class="mag">🔍</span></div>';
+
+  // הנפוצים ביותר — נבנה מהיסטוריית הקניות
+  const favs = state.stats.slice().sort((a, b) => b.count - a.count).slice(0, 9);
+  if (favs.length && !q) {
+    html += '<section class="cat fav"><div class="cat-head"><span>⭐</span><span>הנפוצים ביותר</span>' +
+            '<span class="count">לפי מה שקניתם</span></div><div class="grid">';
+    for (const f of favs) {
+      html += prodCard(f.name, f.emoji || emojiFor(f.name, f.category), f.category, "×" + f.count);
+    }
+    html += "</div></section>";
+  }
+
+  let shown = 0;
+  for (const cat of CATS) {
+    const list = CATALOG[cat.id];
+    if (!list) continue;
+    const filtered = q ? list.filter(([n]) => normalize(n).includes(q)) : list;
+    if (!filtered.length) continue;
+    shown += filtered.length;
+    html += '<section class="cat"><div class="cat-head"><span>' + cat.icon + "</span><span>" +
+            esc(cat.name) + "</span></div><div class=\"grid\">";
+    for (const [n, e] of filtered) html += prodCard(n, e, cat.id, "");
+    html += "</div></section>";
+  }
+
+  if (q && !shown) {
+    html += '<div class="empty"><span class="big">🔍</span>לא נמצא "' + esc(state.search) + '" בקטלוג.<br>' +
+            '<button class="btn" id="addCustom" style="margin-top:14px;display:inline-block;flex:none">' +
+            'הוסיפו בכל זאת</button></div>';
+  }
+  return html;
+}
+
+function render() {
+  document.getElementById("view").innerHTML =
+    state.tab === "list" ? renderList() : renderCatalog();
+
+  document.getElementById("composerWrap").style.display = state.tab === "list" ? "" : "none";
+  document.getElementById("title").textContent =
+    state.tab === "list" ? "רשימת קניות" : "הוספת מוצרים";
+
+  const badge = document.getElementById("navBadge");
+  const n = openCount();
+  badge.textContent = n;
+  badge.hidden = n === 0;
+
+  document.getElementById("tabList").classList.toggle("on", state.tab === "list");
+  document.getElementById("tabCatalog").classList.toggle("on", state.tab === "catalog");
+}
+
+/* ---------- אינטראקציה ברשימה ובקטלוג ---------- */
+document.getElementById("view").addEventListener("click", e => {
   const act = e.target.closest("[data-act]");
-  if (!act) return;
-  if (act.dataset.act === "toggle") toggleItem(row.dataset.id);
-  else openEdit(row.dataset.id);
+
+  const row = e.target.closest(".item");
+  if (row && act) {
+    const id = row.dataset.id;
+    if (act.dataset.act === "toggle") return toggleItem(id);
+    if (act.dataset.act === "plus") return changeQty(id, 1);
+    if (act.dataset.act === "minus") return changeQty(id, -1);
+    if (act.dataset.act === "edit") return openEdit(id);
+  }
+
+  const prod = e.target.closest(".prod");
+  if (prod && act) {
+    const a = act.dataset.act;
+    if (a === "addprod") {
+      addOne(prod.dataset.name, prod.dataset.cat, prod.dataset.emoji, 1);
+      render(); sync();
+      return;
+    }
+    if (prod.dataset.id) {
+      if (a === "plus") return changeQty(prod.dataset.id, 1);
+      if (a === "minus") return changeQty(prod.dataset.id, -1);
+    }
+    return;
+  }
+
+  if (e.target.id === "btnFinish") return openFinish();
+  if (e.target.id === "addCustom") {
+    addOne(state.search.trim(), null, null, 1);
+    state.search = "";
+    render(); sync();
+  }
+});
+
+document.getElementById("view").addEventListener("input", e => {
+  if (e.target.id !== "search") return;
+  state.search = e.target.value;
+  const pos = e.target.selectionStart;
+  render();
+  const box = document.getElementById("search");
+  if (box) { box.focus(); box.setSelectionRange(pos, pos); }
+});
+
+/* ---------- ניווט ---------- */
+document.getElementById("tabList").onclick = () => { state.tab = "list"; render(); scrollTo(0, 0); };
+document.getElementById("tabCatalog").onclick = () => { state.tab = "catalog"; render(); scrollTo(0, 0); };
+
+/* =========================================================================
+   7. הצעות תוך כדי הקלדה
+   ========================================================================= */
+function updateSuggestions() {
+  const box = document.getElementById("suggest");
+  const raw = document.getElementById("input").value;
+  const token = raw.split(/[\n,;+]/).pop().trim();
+  if (token.length < 1) { box.innerHTML = ""; return; }
+
+  const q = normalize(token);
+  const seen = new Set();
+  const hits = [];
+
+  // קודם מה שאתם קונים הרבה, אחר כך שאר הקטלוג
+  for (const s of state.stats.slice().sort((a, b) => b.count - a.count)) {
+    if (hits.length >= 6) break;
+    const k = dedupeKey(s.name);
+    if (normalize(s.name).includes(q) && !seen.has(k)) {
+      seen.add(k);
+      hits.push({ name: s.name, emoji: s.emoji || emojiFor(s.name, s.category), cat: s.category });
+    }
+  }
+  for (const c of CATALOG_FLAT) {
+    if (hits.length >= 6) break;
+    const k = dedupeKey(c.name);
+    if (normalize(c.name).includes(q) && !seen.has(k)) {
+      seen.add(k);
+      hits.push({ name: c.name, emoji: c.emoji, cat: c.cat });
+    }
+  }
+
+  box.innerHTML = hits.map(h =>
+    '<button class="chip" data-name="' + esc(h.name) + '" data-cat="' + esc(h.cat) +
+    '" data-emoji="' + esc(h.emoji) + '">' + esc(h.emoji) + " " + esc(h.name) + "</button>").join("");
+}
+
+document.getElementById("suggest").addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  addOne(chip.dataset.name, chip.dataset.cat, chip.dataset.emoji, 1);
+  const input = document.getElementById("input");
+  input.value = "";
+  input.style.height = "auto";
+  document.getElementById("suggest").innerHTML = "";
+  render(); sync();
+  toast(chip.dataset.name + " נוסף");
 });
 
 /* =========================================================================
-   7. Toast
+   8. Toast
    ========================================================================= */
 let toastTimer = null;
-function toast(text, actionLabel, actionFn) {
+function toast(text) {
   const el = document.getElementById("toast");
-  const btn = document.getElementById("toastAction");
   document.getElementById("toastText").textContent = text;
-  if (actionLabel) {
-    btn.textContent = actionLabel;
-    btn.hidden = false;
-    btn.onclick = () => { actionFn && actionFn(); el.hidden = true; };
-  } else {
-    btn.hidden = true;
-    btn.onclick = null;
-  }
   el.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, actionLabel ? 7000 : 2600);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2400);
 }
 
 /* =========================================================================
-   8. עריכת פריט
+   9. מודאלים
    ========================================================================= */
 const editOverlay = document.getElementById("editOverlay");
-
 (function fillSelects() {
   document.getElementById("editUnit").innerHTML =
     UNITS.map(u => '<option value="' + esc(u.v) + '">' + esc(u.label) + "</option>").join("");
@@ -916,16 +1171,15 @@ function openEdit(id) {
   const it = state.items.find(x => x.id === id);
   if (!it) return;
   state.editingId = id;
+  document.getElementById("editTitle").textContent = (it.emoji || "") + " " + it.name;
   document.getElementById("editName").value = it.name;
+  document.getElementById("editNote").value = it.note || "";
   document.getElementById("editQty").value = it.qty;
   document.getElementById("editUnit").value = it.unit || "";
   document.getElementById("editCat").value = CAT_BY_ID[it.category] ? it.category : "other";
-  document.getElementById("editLearnNote").textContent =
-    "אם תשנו את המדור, האפליקציה תזכור את הבחירה לפריט הזה בפעם הבאה.";
   editOverlay.hidden = false;
 }
 function closeEdit() { editOverlay.hidden = true; state.editingId = null; }
-
 document.getElementById("editCancel").onclick = closeEdit;
 editOverlay.onclick = e => { if (e.target === editOverlay) closeEdit(); };
 
@@ -933,35 +1187,38 @@ document.getElementById("editSave").onclick = () => {
   const id = state.editingId;
   const it = state.items.find(x => x.id === id);
   if (!it) return closeEdit();
-
   const name = document.getElementById("editName").value.trim();
+  const note = document.getElementById("editNote").value.trim();
   const qty = parseFloat(document.getElementById("editQty").value);
   const unit = document.getElementById("editUnit").value;
   const category = document.getElementById("editCat").value;
   if (!name) { toast("צריך שם לפריט"); return; }
 
-  // בחירה ידנית של מדור נשמרת לפעם הבאה
   if (category !== it.category) {
     state.learned[dedupeKey(name)] = category;
     save(LS_LEARN, state.learned);
   }
-  applyPatch(id, { name, qty: (qty > 0 ? qty : 1), unit, category });
-  closeEdit();
-  render();
-  sync();
+  applyPatch(id, { name, note, qty: (qty > 0 ? qty : 1), unit, category, emoji: emojiFor(name, category) });
+  closeEdit(); render(); sync();
 };
-
 document.getElementById("editDelete").onclick = () => {
-  const id = state.editingId;
-  closeEdit();
-  if (id) removeItem(id);
+  const id = state.editingId; closeEdit(); if (id) removeItem(id);
 };
 
-/* =========================================================================
-   9. הגדרות
-   ========================================================================= */
-const setOverlay = document.getElementById("setOverlay");
+/* finish confirm */
+const finishOverlay = document.getElementById("finishOverlay");
+function openFinish() {
+  const done = state.items.filter(i => i.done);
+  document.getElementById("finishText").textContent =
+    done.length + " פריטים יימחקו מהרשימה ויתועדו בהיסטוריה — כדי שההצעות ילמדו מה אתם קונים.";
+  finishOverlay.hidden = false;
+}
+document.getElementById("finishCancel").onclick = () => { finishOverlay.hidden = true; };
+finishOverlay.onclick = e => { if (e.target === finishOverlay) finishOverlay.hidden = true; };
+document.getElementById("finishOk").onclick = () => { finishOverlay.hidden = true; finishShopping(); };
 
+/* settings */
+const setOverlay = document.getElementById("setOverlay");
 document.getElementById("btnSettings").onclick = () => {
   document.getElementById("setName").value = state.cfg.name || "";
   document.getElementById("setUrl").value = state.cfg.url || "";
@@ -982,7 +1239,6 @@ function readSettingsForm() {
     listId: document.getElementById("setList").value.trim()
   };
 }
-
 document.getElementById("btnTest").onclick = async () => {
   const out = document.getElementById("testResult");
   const prev = state.cfg;
@@ -991,14 +1247,12 @@ document.getElementById("btnTest").onclick = async () => {
   out.textContent = "בודק...";
   try {
     await sb("items?select=id&limit=1");
-    out.textContent = "✅ החיבור עובד. אפשר לשמור.";
+    await sb("item_stats?select=name&limit=1");
+    out.textContent = "✅ החיבור עובד (קריאה + טבלת היסטוריה). אפשר לשמור.";
   } catch (err) {
     out.textContent = "❌ " + err.message;
-  } finally {
-    state.cfg = prev;
-  }
+  } finally { state.cfg = prev; }
 };
-
 document.getElementById("setSave").onclick = async () => {
   const next = readSettingsForm();
   const wasSynced = isSynced();
@@ -1009,13 +1263,11 @@ document.getElementById("setSave").onclick = async () => {
   setOverlay.hidden = true;
 
   if (isSynced()) {
-    // מעבר ממצב מקומי לסנכרון: מעלים את מה שכבר קיים ברשימה
     if (!wasSynced && state.items.length) {
       for (const row of state.items) enqueue({ t: "add", row });
       save(LS_QUEUE, state.queue);
     } else if (changedList) {
-      state.queue = [];
-      save(LS_QUEUE, state.queue);
+      state.queue = []; save(LS_QUEUE, state.queue);
     }
     startPolling();
     await sync();
@@ -1030,16 +1282,15 @@ document.getElementById("setSave").onclick = async () => {
    10. קלט ראשי
    ========================================================================= */
 const input = document.getElementById("input");
-
 function submitInput() {
   const raw = input.value.trim();
   if (!raw) return;
   addFromText(raw);
   input.value = "";
   input.style.height = "auto";
+  document.getElementById("suggest").innerHTML = "";
   input.focus();
 }
-
 document.getElementById("btnAdd").onclick = submitInput;
 input.addEventListener("keydown", e => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submitInput(); }
@@ -1047,9 +1298,8 @@ input.addEventListener("keydown", e => {
 input.addEventListener("input", () => {
   input.style.height = "auto";
   input.style.height = Math.min(input.scrollHeight, 140) + "px";
+  updateSuggestions();
 });
-
-document.getElementById("btnClear").onclick = clearDone;
 
 /* =========================================================================
    11. אתחול
@@ -1061,7 +1311,7 @@ document.getElementById("btnClear").onclick = clearDone;
     '<text x="96" y="132" font-size="104" text-anchor="middle">🛒</text></svg>');
   const manifest = {
     name: "רשימת קניות", short_name: "קניות", start_url: ".", scope: ".",
-    display: "standalone", background_color: "#f6f7f9", theme_color: "#16a34a",
+    display: "standalone", background_color: "#f4f6f8", theme_color: "#16a34a",
     lang: "he", dir: "rtl",
     icons: [{ src: icon, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" }]
   };
@@ -1069,10 +1319,8 @@ document.getElementById("btnClear").onclick = clearDone;
   link.rel = "manifest";
   link.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
   document.head.appendChild(link);
-
   const apple = document.createElement("link");
-  apple.rel = "apple-touch-icon";
-  apple.href = icon;
+  apple.rel = "apple-touch-icon"; apple.href = icon;
   document.head.appendChild(apple);
 })();
 
