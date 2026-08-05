@@ -351,6 +351,17 @@
       </div>
       <button class="btn ghost" id="btnTest" style="width:100%">בדיקת חיבור</button>
       <div class="note" id="testResult"></div>
+
+      <div id="shareBox" hidden style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
+        <div class="note" style="margin-top:0">
+          במקום להכתיב את הפרטים לכל אחד — שלחו את הלינק הזה בקבוצה.
+          מי שלוחץ עליו מוגדר אוטומטית וצריך רק לכתוב את שמו.
+        </div>
+        <button class="btn ghost" id="btnShare" style="width:100%">📋 העתקת לינק הצטרפות</button>
+        <input id="shareLink" type="text" readonly dir="ltr" hidden
+               style="width:100%;margin-top:9px;padding:9px 11px;border-radius:9px;
+                      border:1.5px solid var(--line);background:var(--bg);font-size:12px">
+      </div>
     </details>
     <div class="sheet-actions">
       <button class="btn ghost" id="setCancel">ביטול</button>
@@ -1217,8 +1228,64 @@ document.getElementById("finishCancel").onclick = () => { finishOverlay.hidden =
 finishOverlay.onclick = e => { if (e.target === finishOverlay) finishOverlay.hidden = true; };
 document.getElementById("finishOk").onclick = () => { finishOverlay.hidden = true; finishShopping(); };
 
+/* =========================================================================
+   9b. לינק הצטרפות — כדי שאף אחד לא יצטרך להקליד URL ומפתח
+   ========================================================================= */
+
+/** base64url בטוח ליוניקוד */
+function b64encode(str) {
+  return btoa(unescape(encodeURIComponent(str)))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function b64decode(str) {
+  const s = str.replace(/-/g, "+").replace(/_/g, "/");
+  return decodeURIComponent(escape(atob(s)));
+}
+
+function buildShareLink() {
+  const payload = b64encode(JSON.stringify({
+    u: state.cfg.url, k: state.cfg.key, l: state.cfg.listId
+  }));
+  // hash ולא query: הוא לא נשלח לשרת ולא נכנס ללוגים של referrer
+  return location.origin + location.pathname + "#join=" + payload;
+}
+
+/** נקרא פעם אחת בטעינה — אם הגענו דרך לינק הצטרפות, מגדיר הכול */
+function consumeShareLink() {
+  const m = location.hash.match(/[#&]join=([A-Za-z0-9\-_]+)/);
+  if (!m) return false;
+
+  let cfg;
+  try { cfg = JSON.parse(b64decode(m[1])); } catch { return false; }
+  if (!cfg || !cfg.u || !cfg.k || !cfg.l) return false;
+
+  const already = state.cfg.url === cfg.u && state.cfg.key === cfg.k && state.cfg.listId === cfg.l;
+  state.cfg.url = cfg.u;
+  state.cfg.key = cfg.k;
+  state.cfg.listId = cfg.l;
+  save(LS_CFG, state.cfg);
+
+  // מנקים את ה-hash כדי שהמפתח לא יישאר בשורת הכתובת ובצילומי מסך
+  history.replaceState(null, "", location.pathname + location.search);
+  return !already;
+}
+
 /* settings */
 const setOverlay = document.getElementById("setOverlay");
+document.getElementById("btnShare").onclick = async () => {
+  const link = buildShareLink();
+  const box = document.getElementById("shareLink");
+  try {
+    await navigator.clipboard.writeText(link);
+    toast("הלינק הועתק — אפשר לשלוח בקבוצה");
+  } catch {
+    // דפדפנים ללא הרשאת clipboard — מציגים את הלינק להעתקה ידנית
+    box.hidden = false;
+    box.value = link;
+    box.select();
+    toast("העתיקו את הלינק מהשדה");
+  }
+};
 document.getElementById("btnSettings").onclick = () => {
   document.getElementById("setName").value = state.cfg.name || "";
   document.getElementById("setUrl").value = state.cfg.url || "";
@@ -1226,6 +1293,8 @@ document.getElementById("btnSettings").onclick = () => {
   document.getElementById("setList").value = state.cfg.listId || "";
   document.getElementById("testResult").textContent = "";
   document.getElementById("syncDetails").open = isSynced();
+  document.getElementById("shareBox").hidden = !isSynced();
+  document.getElementById("shareLink").hidden = true;
   setOverlay.hidden = false;
 };
 document.getElementById("setCancel").onclick = () => { setOverlay.hidden = true; };
@@ -1324,9 +1393,15 @@ input.addEventListener("input", () => {
   document.head.appendChild(apple);
 })();
 
+const joined = consumeShareLink();
 setSyncState(isSynced() ? "pending" : "local");
 render();
 if (isSynced()) { startPolling(); sync(); }
+if (joined) {
+  toast("מחוברים לרשימה המשפחתית ✅");
+  // מי שהצטרף דרך לינק עדיין צריך לומר מי הוא
+  if (!state.cfg.name) setTimeout(() => document.getElementById("btnSettings").click(), 900);
+}
 </script>
 </body>
 </html>
