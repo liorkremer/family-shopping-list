@@ -382,35 +382,23 @@
     </div>
     <button class="btn ghost" id="btnOrder" style="width:100%;margin-bottom:14px">🧭 סדר המדורים בסופר שלי</button>
     <details id="syncDetails">
-      <summary>סנכרון משפחתי</summary>
+      <summary>הרשימה המשפחתית</summary>
       <div class="note">
-        בלי הפרטים האלה האפליקציה עובדת מצוין — אבל רק על המכשיר הזה.
-        ההוראות המלאות בקובץ SETUP.md.
+        הרשימה מסתנכרנת לבד — אין מה להגדיר. כדי לצרף בן משפחה שלחו לו את לינק
+        ההצטרפות; הוא לא צריך חשבון, התקנה ולא שום פרט טכני.
       </div>
-      <div class="field">
-        <label for="setUrl">Project URL</label>
-        <input id="setUrl" type="url" autocomplete="off" placeholder="https://xxxx.supabase.co" dir="ltr">
-      </div>
-      <div class="field">
-        <label for="setKey">Publishable key</label>
-        <input id="setKey" type="text" autocomplete="off" placeholder="sb_publishable_..." dir="ltr">
-      </div>
-      <div class="field">
-        <label for="setList">קוד הרשימה המשפחתית (זהה אצל כולם)</label>
-        <input id="setList" type="text" autocomplete="off" placeholder="mishpacha-1234" dir="ltr">
+      <button class="btn ghost" id="btnShare" style="width:100%">📋 העתקת לינק הצטרפות</button>
+      <input id="shareLink" type="text" readonly dir="ltr" hidden
+             style="width:100%;margin-top:9px;padding:9px 11px;border-radius:9px;
+                    border:1.5px solid var(--line);background:var(--bg);font-size:12px">
+      <div class="field" style="margin-top:13px">
+        <label for="setList">קוד הרשימה</label>
+        <input id="setList" type="text" readonly dir="ltr">
       </div>
       <button class="btn ghost" id="btnTest" style="width:100%">בדיקת חיבור</button>
       <div class="note" id="testResult"></div>
-
-      <div id="shareBox" hidden style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
-        <div class="note" style="margin-top:0">
-          במקום להכתיב את הפרטים לכל אחד — שלחו את הלינק הזה בקבוצה.
-          מי שלוחץ עליו מוגדר אוטומטית וצריך רק לכתוב את שמו.
-        </div>
-        <button class="btn ghost" id="btnShare" style="width:100%">📋 העתקת לינק הצטרפות</button>
-        <input id="shareLink" type="text" readonly dir="ltr" hidden
-               style="width:100%;margin-top:9px;padding:9px 11px;border-radius:9px;
-                      border:1.5px solid var(--line);background:var(--bg);font-size:12px">
+      <div style="text-align:center;margin-top:14px">
+        <button class="link-danger" id="btnNewList">התחלת רשימה חדשה ונפרדת</button>
       </div>
     </details>
     <div class="sheet-actions">
@@ -656,7 +644,9 @@ function persist() {
   save(LS_ITEMS, state.items); save(LS_QUEUE, state.queue);
   save(LS_LEARN, state.learned); save(LS_STATS, state.stats);
 }
-const isSynced = () => !!(state.cfg.url && state.cfg.key && state.cfg.listId);
+/* הביטוי כתוב כאן במפורש ולא דרך קבוע מסעיף 5: קבוע כזה נמצא ב-TDZ עד
+   שהסעיף רץ, וזה בדיוק מה שהפיל את האפליקציה פעם אחת בעבר. */
+const isSynced = () => /^[A-Za-z0-9_-]{20,64}$/.test(String(state.cfg.listId || ""));
 
 /* ---------- סדר המדורים שהמשתמש קבע ----------
    מדור שנוסף לקוד אחרי שהסדר נשמר נדחף לסוף ולא נעלם. */
@@ -908,9 +898,13 @@ function finishShopping() {
   const done = state.items.filter(x => x.done);
   if (!done.length) return;
 
-  if (!isSynced()) bumpLocalStats(done);   // במצב מסונכרן השרת מתעד בעצמו
+  if (!isSynced()) bumpLocalStats(done);   // במצב מסונכרן התיעוד נעשה בשרת
   state.items = state.items.filter(x => !x.done);
-  enqueue({ t: "finish" });
+  /* אין פונקציית שרת ב-Firestore בלי מסלול בתשלום, ולכן שולחים את הפריטים
+     עצמם — התיעוד והמחיקה קורים יחד ב-commit אחד. */
+  enqueue({ t: "finish", done: done.map(x => ({
+    id: x.id, name: x.name, category: x.category, emoji: x.emoji || ""
+  })) });
   persist(); render();
   toast(done.length + " פריטים נקנו ותועדו");
   sync();
@@ -925,76 +919,219 @@ function bumpLocalStats(done) {
 }
 
 /* =========================================================================
-   5. סנכרון (REST + polling)
+   5. סנכרון — Firestore דרך REST בלבד, בלי SDK ובלי שום סקריפט חיצוני
    ========================================================================= */
+/* הקונפיג כאן ציבורי בכוונה: כל אפליקציית Firebase שולחת אותו לכל דפדפן.
+   האבטחה יושבת בכללי Firestore — הם מתירים גישה רק למי שיודע את מזהה הרשימה
+   (24 תווים אקראיים) ואוסרים למנות רשימות, כך שהמפתח לבדו לא פותח כלום. */
+const FB = {
+  projectId: "family-shopping-list-83074",
+  apiKey: "AIzaSyBLeFqExPPHmigIRiGvqe78-sak7DCP__I"
+};
+const FB_ROOT = "projects/" + FB.projectId + "/databases/(default)/documents";
+const FB_URL = "https://firestore.googleapis.com/v1/" + FB_ROOT;
+const LIST_ID_RE = /^[A-Za-z0-9_-]{20,64}$/;
+
 function enqueue(op) {
   if (!isSynced()) return;
   state.queue.push(op);
   save(LS_QUEUE, state.queue);
 }
 
-async function sb(path, { method = "GET", body = null, prefer = null } = {}) {
-  const base = state.cfg.url.replace(/\/+$/, "");
-  const headers = { apikey: state.cfg.key };
-  // מפתחות legacy הם JWT ונשלחים גם כ-Bearer. מפתח publishable החדש
-  // (sb_publishable_...) אינו JWT — שליחתו כ-Bearer מוחזרת ב-401.
-  if (state.cfg.key.startsWith("eyJ")) headers["Authorization"] = "Bearer " + state.cfg.key;
-  if (body) headers["Content-Type"] = "application/json";
-  if (prefer) headers["Prefer"] = prefer;
-
-  const res = await fetch(base + "/rest/v1/" + path, {
-    method, headers, body: body ? JSON.stringify(body) : undefined
-  });
-  if (!res.ok) throw new Error("HTTP " + res.status + ": " + (await res.text()).slice(0, 200));
-  if (method === "GET" || path.startsWith("rpc/")) {
-    const txt = await res.text();
-    return txt ? JSON.parse(txt) : null;
+/* ---------- קידוד/פענוח של ערכים בפורמט המוטיפס של Firestore ---------- */
+function fbVal(v) {
+  if (v === null || v === undefined) return { nullValue: null };
+  if (typeof v === "boolean") return { booleanValue: v };
+  if (typeof v === "number") {
+    return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
   }
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(fbVal) } };
+  return { stringValue: String(v) };
+}
+function fbFields(obj) {
+  const f = {};
+  for (const k of Object.keys(obj)) f[k] = fbVal(obj[k]);
+  return f;
+}
+function fbRead(v) {
+  if (!v) return null;
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return Number(v.doubleValue);
+  if ("booleanValue" in v) return v.booleanValue;
+  if ("timestampValue" in v) return v.timestampValue;
+  if ("arrayValue" in v) return (v.arrayValue.values || []).map(fbRead);
   return null;
 }
-const enc = encodeURIComponent;
+function fbPlain(doc) {
+  const out = {}, f = (doc && doc.fields) || {};
+  for (const k of Object.keys(f)) out[k] = fbRead(f[k]);
+  return out;
+}
+/** מזהה מסמך חוקי: בלי לוכסנים, לא ריק, ולא ארוך מדי */
+function docId(s) {
+  const clean = String(s).replace(/[/\\]/g, "_").slice(0, 100).trim();
+  return clean || "_";
+}
+/** מזהה רשימה אקראי — הוא גם הסוד היחיד ששומר על הרשימה */
+function makeListId() {
+  const a = new Uint8Array(18);
+  crypto.getRandomValues(a);
+  return btoa(String.fromCharCode.apply(null, a))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function fbFetch(path, query) {
+  const res = await fetch(FB_URL + path + "?key=" + encodeURIComponent(FB.apiKey) + (query || ""));
+  if (res.status === 404) return null;              // מסמך שעוד לא נוצר
+  if (!res.ok) throw new Error("Firestore " + res.status + ": " + (await res.text()).slice(0, 160));
+  const txt = await res.text();
+  return txt ? JSON.parse(txt) : null;
+}
+async function fbCommit(writes) {
+  if (!writes.length) return;
+  const res = await fetch("https://firestore.googleapis.com/v1/projects/" + FB.projectId +
+      "/databases/(default)/documents:commit?key=" + encodeURIComponent(FB.apiKey), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ writes })
+  });
+  if (!res.ok) throw new Error("Firestore commit " + res.status + ": " + (await res.text()).slice(0, 160));
+}
+
+const listPath = () => "/lists/" + state.cfg.listId;
+const absPath = rel => FB_ROOT + rel;
+
+/** מעלה מונה גרסה על מסמך הרשימה, כדי שמכשיר אחר יזהה שינוי בקריאה אחת */
+function revBump(extra) {
+  const fields = Object.assign({ touchedAt: new Date().toISOString() }, extra || {});
+  return {
+    update: { name: absPath(listPath()), fields: fbFields(fields) },
+    updateMask: { fieldPaths: Object.keys(fields) },
+    updateTransforms: [{ fieldPath: "rev", increment: { integerValue: "1" } }]
+  };
+}
+
+function rowToFields(row) {
+  return fbFields({
+    name: row.name, qty: row.qty, unit: row.unit || "", category: row.category,
+    done: !!row.done, note: row.note || "", emoji: row.emoji || "",
+    addedBy: row.added_by || "", createdAt: row.created_at
+  });
+}
+function docToRow(doc) {
+  const d = fbPlain(doc);
+  return {
+    id: doc.name.split("/").pop(), list_id: state.cfg.listId,
+    name: d.name || "", qty: Number(d.qty) || 1, unit: d.unit || "",
+    category: d.category || "other", done: !!d.done,
+    note: d.note || "", emoji: d.emoji || "",
+    added_by: d.addedBy || "", created_at: d.createdAt || ""
+  };
+}
+
+const PATCHABLE = ["name", "qty", "unit", "category", "done", "note", "emoji"];
 
 async function flushQueue() {
   while (state.queue.length) {
     const op = state.queue[0];
+    const writes = [];
+
     if (op.t === "add") {
-      await sb("items", { method: "POST", body: { ...op.row, list_id: state.cfg.listId },
-                          prefer: "return=minimal,resolution=merge-duplicates" });
+      writes.push({ update: { name: absPath(listPath() + "/items/" + docId(op.row.id)),
+                              fields: rowToFields(op.row) } });
     } else if (op.t === "patch") {
-      await sb("items?id=eq." + enc(op.id), { method: "PATCH", body: op.patch, prefer: "return=minimal" });
+      const f = {};
+      for (const k of PATCHABLE) if (k in op.patch) f[k] = op.patch[k];
+      if (Object.keys(f).length) {
+        writes.push({
+          update: { name: absPath(listPath() + "/items/" + docId(op.id)), fields: fbFields(f) },
+          updateMask: { fieldPaths: Object.keys(f) }
+        });
+      }
     } else if (op.t === "del") {
-      await sb("items?id=eq." + enc(op.id), { method: "DELETE", prefer: "return=minimal" });
+      writes.push({ delete: absPath(listPath() + "/items/" + docId(op.id)) });
     } else if (op.t === "finish") {
-      await sb("rpc/finish_shopping", { method: "POST", body: { p_list_id: state.cfg.listId } });
+      /* מאחדים לפי מפתח — commit אחד לא יכול לגעת באותו מסמך פעמיים */
+      const byKey = new Map();
+      for (const it of (op.done || [])) {
+        const key = docId(dedupeKey(it.name));
+        const g = byKey.get(key) || { n: 0, it: it };
+        g.n++; g.it = it;
+        byKey.set(key, g);
+      }
+      const now = new Date().toISOString();
+      byKey.forEach((g, key) => {
+        const f = { name: g.it.name, category: g.it.category, emoji: g.it.emoji || "", lastBought: now };
+        writes.push({
+          update: { name: absPath(listPath() + "/stats/" + key), fields: fbFields(f) },
+          updateMask: { fieldPaths: Object.keys(f) },
+          updateTransforms: [{ fieldPath: "count", increment: { integerValue: String(g.n) } }]
+        });
+      });
+      for (const it of (op.done || [])) {
+        writes.push({ delete: absPath(listPath() + "/items/" + docId(it.id)) });
+      }
+      writes.push(revBump({ srev: now }));
+    } else if (op.t === "cfg") {
+      writes.push(revBump({ catOrder: op.catOrder || [], catHidden: op.catHidden || [] }));
     }
+
+    if (op.t !== "finish" && op.t !== "cfg") writes.push(revBump());
+    await fbCommit(writes);
     state.queue.shift();
     save(LS_QUEUE, state.queue);
   }
 }
 
-async function pull() {
-  const rows = await sb("items?list_id=eq." + enc(state.cfg.listId) +
-    "&select=id,name,qty,unit,category,done,note,emoji,added_by,created_at&order=created_at.asc");
-  state.items = rows.map(r => ({ ...r, qty: Number(r.qty) || 1, done: !!r.done }));
+/* Firestore מחייב לפי מסמך שנקרא, ולכן משיכה מלאה בכל סבב הייתה שורפת את
+   המכסה היומית. במקום זה בודקים מסמך אחד (rev) ומושכים פריטים רק כשהוא זז. */
+let lastRev = null, lastSrev = null;
 
-  const st = await sb("item_stats?list_id=eq." + enc(state.cfg.listId) +
-    "&select=name,category,emoji,count,last_bought&order=count.desc&limit=60");
-  state.stats = st.map(r => ({ ...r, count: Number(r.count) || 1 }));
+async function pull(force) {
+  const meta = await fbFetch(listPath());
+  const m = meta ? fbPlain(meta) : {};
+  const rev = Number(m.rev) || 0;
+  const srev = m.srev || "";
+  const first = lastRev === null;
+  if (!force && !first && rev === lastRev && srev === lastSrev) return false;
 
-  save(LS_ITEMS, state.items);
-  save(LS_STATS, state.stats);
+  if (force || first || rev !== lastRev) {
+    const res = await fbFetch(listPath() + "/items", "&pageSize=300");
+    state.items = (((res || {}).documents) || []).map(docToRow)
+      .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+    save(LS_ITEMS, state.items);
+  }
+  if (force || first || srev !== lastSrev) {
+    const res = await fbFetch(listPath() + "/stats", "&pageSize=120");
+    state.stats = (((res || {}).documents) || []).map(d => {
+      const p = fbPlain(d);
+      return { name: p.name || "", category: p.category || "other", emoji: p.emoji || "",
+               count: Number(p.count) || 1, last_bought: p.lastBought || "" };
+    });
+    save(LS_STATS, state.stats);
+  }
+  /* סדר המדורים משותף למשפחה — כולם מהלכים באותו מסלול בסופר */
+  if (Array.isArray(m.catOrder) && m.catOrder.length) {
+    state.cfg.catOrder = m.catOrder;
+    state.cfg.catHidden = Array.isArray(m.catHidden) ? m.catHidden : [];
+    save(LS_CFG, state.cfg);
+  }
+  lastRev = rev; lastSrev = srev;
+  return true;
 }
 
-let syncing = false;
-async function sync() {
+let syncing = false, lastChangeAt = 0;
+async function sync(force) {
   if (!isSynced()) { setSyncState("local"); return; }
   if (syncing) return;
   syncing = true;
   try {
+    const hadWork = state.queue.length > 0;
     await flushQueue();
-    await pull();
+    const changed = await pull(force === true);
+    if (hadWork || changed) { lastChangeAt = Date.now(); render(); }
     setSyncState("ok");
-    render();
   } catch (err) {
     console.warn("sync failed:", err);
     setSyncState(state.queue.length ? "pending" : "err");
@@ -1010,14 +1147,22 @@ function setSyncState(s) {
                   : s === "err" ? "שגיאת חיבור" : "מקומי";
 }
 
+/* קצב משתנה: צפוף כשיש תנועה, איטי כשהכול שקט — כך סבב סרק עולה קריאה אחת
+   כל 20 שניות במקום כל 4, ולא מתקרבים למכסה החינמית. */
 let pollTimer = null;
+const pollDelay = () => (Date.now() - lastChangeAt < 120000 ? 5000 : 20000);
+
 function startPolling() {
-  if (pollTimer) clearInterval(pollTimer);
+  if (pollTimer) clearTimeout(pollTimer);
   if (!isSynced()) return;
-  pollTimer = setInterval(() => { if (!document.hidden) sync(); }, 4000);
+  const tick = async () => {
+    if (!document.hidden) await sync();
+    pollTimer = setTimeout(tick, pollDelay());
+  };
+  pollTimer = setTimeout(tick, pollDelay());
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
-window.addEventListener("online", sync);
+window.addEventListener("online", () => sync(true));
 
 /* =========================================================================
    6. תצוגה
@@ -1389,42 +1534,30 @@ document.getElementById("finishOk").onclick = () => { finishOverlay.hidden = tru
    9b. לינק הצטרפות — כדי שאף אחד לא יצטרך להקליד URL ומפתח
    ========================================================================= */
 
-/** base64url בטוח ליוניקוד */
-function b64encode(str) {
-  return btoa(unescape(encodeURIComponent(str)))
-    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-function b64decode(str) {
-  const s = str.replace(/-/g, "+").replace(/_/g, "/");
-  return decodeURIComponent(escape(atob(s)));
-}
-
+/* הלינק נושא רק את קוד הרשימה — הקונפיג כבר בתוך האפליקציה. */
 function buildShareLink() {
-  const payload = b64encode(JSON.stringify({
-    u: state.cfg.url, k: state.cfg.key, l: state.cfg.listId
-  }));
   // hash ולא query: הוא לא נשלח לשרת ולא נכנס ללוגים של referrer
-  return location.origin + location.pathname + "#join=" + payload;
+  return location.origin + location.pathname + "#join=" + state.cfg.listId;
 }
 
-/** נקרא פעם אחת בטעינה — אם הגענו דרך לינק הצטרפות, מגדיר הכול */
+/** נקרא פעם אחת בטעינה — אם הגענו דרך לינק הצטרפות, מצטרפים לרשימה */
 function consumeShareLink() {
-  const m = location.hash.match(/[#&]join=([A-Za-z0-9\-_]+)/);
-  if (!m) return false;
+  const m = location.hash.match(/[#&]join=([A-Za-z0-9_-]+)/);
+  // מנקים את ה-hash כדי שקוד הרשימה לא יישאר בשורת הכתובת ובצילומי מסך
+  history.replaceState(null, "", location.pathname + location.search);
+  if (!m || !/^[A-Za-z0-9_-]{20,64}$/.test(m[1])) return false;
+  if (state.cfg.listId === m[1]) return false;
 
-  let cfg;
-  try { cfg = JSON.parse(b64decode(m[1])); } catch { return false; }
-  if (!cfg || !cfg.u || !cfg.k || !cfg.l) return false;
-
-  const already = state.cfg.url === cfg.u && state.cfg.key === cfg.k && state.cfg.listId === cfg.l;
-  state.cfg.url = cfg.u;
-  state.cfg.key = cfg.k;
-  state.cfg.listId = cfg.l;
+  state.cfg.listId = m[1];
+  delete state.cfg.url;             // שאריות מגרסת Supabase
+  delete state.cfg.key;
   save(LS_CFG, state.cfg);
 
-  // מנקים את ה-hash כדי שהמפתח לא יישאר בשורת הכתובת ובצילומי מסך
-  history.replaceState(null, "", location.pathname + location.search);
-  return !already;
+  /* מצטרפים לרשימה אחרת: מה שהיה כאן שייך לרשימה הקודמת ולא נדחף אליה */
+  state.items = []; state.queue = []; state.stats = [];
+  lastRev = null; lastSrev = null;
+  persist();
+  return true;
 }
 
 /* settings */
@@ -1445,65 +1578,47 @@ document.getElementById("btnShare").onclick = async () => {
 };
 document.getElementById("btnSettings").onclick = () => {
   document.getElementById("setName").value = state.cfg.name || "";
-  document.getElementById("setUrl").value = state.cfg.url || "";
-  document.getElementById("setKey").value = state.cfg.key || "";
   document.getElementById("setList").value = state.cfg.listId || "";
   document.getElementById("testResult").textContent = "";
-  document.getElementById("syncDetails").open = isSynced();
-  document.getElementById("shareBox").hidden = !isSynced();
   document.getElementById("shareLink").hidden = true;
   setOverlay.hidden = false;
 };
 document.getElementById("setCancel").onclick = () => { setOverlay.hidden = true; };
 setOverlay.onclick = e => { if (e.target === setOverlay) setOverlay.hidden = true; };
 
-/* שומרים על שאר ההעדפות (סדר מדורים, מדורים מוסתרים) — החזרת אובייקט
-   חדש בלבד הייתה מוחקת אותן בכל שמירה בהגדרות. */
-function readSettingsForm() {
-  return {
-    ...state.cfg,
-    name: document.getElementById("setName").value.trim(),
-    url: document.getElementById("setUrl").value.trim(),
-    key: document.getElementById("setKey").value.trim(),
-    listId: document.getElementById("setList").value.trim()
-  };
-}
+/* בדיקה אמיתית — גם כתיבה וגם קריאה. בדיקה שקוראת בלבד מצליחה גם כשכללי
+   האבטחה חוסמים כתיבה, ואז "החיבור עובד" הוא שקר. */
 document.getElementById("btnTest").onclick = async () => {
   const out = document.getElementById("testResult");
-  const prev = state.cfg;
-  state.cfg = readSettingsForm();
-  if (!isSynced()) { out.textContent = "צריך למלא את שלושת השדות."; state.cfg = prev; return; }
+  if (!isSynced()) { out.textContent = "אין עדיין קוד רשימה."; return; }
   out.textContent = "בודק...";
   try {
-    await sb("items?select=id&limit=1");
-    await sb("item_stats?select=name&limit=1");
-    out.textContent = "✅ החיבור עובד (קריאה + טבלת היסטוריה). אפשר לשמור.";
+    await fbCommit([revBump()]);
+    const doc = await fbFetch(listPath());
+    out.textContent = doc ? "✅ קריאה וכתיבה עובדות." : "❌ הכתיבה עברה אבל הקריאה חזרה ריקה.";
   } catch (err) {
     out.textContent = "❌ " + err.message;
-  } finally { state.cfg = prev; }
+  }
 };
-document.getElementById("setSave").onclick = async () => {
-  const next = readSettingsForm();
-  const wasSynced = isSynced();
-  const changedList = next.url !== state.cfg.url || next.listId !== state.cfg.listId;
 
-  state.cfg = next;
+document.getElementById("btnNewList").onclick = () => {
+  if (!confirm("לפתוח רשימה חדשה ונפרדת? הרשימה הנוכחית תישאר אצל שאר המשפחה, " +
+               "ואתם תתנתקו ממנה.")) return;
+  state.cfg.listId = makeListId();
+  save(LS_CFG, state.cfg);
+  state.items = []; state.queue = []; state.stats = [];
+  lastRev = null; lastSrev = null;
+  persist();
+  document.getElementById("setList").value = state.cfg.listId;
+  startPolling(); sync(true); render();
+  toast("נפתחה רשימה חדשה");
+};
+/* נשאר רק השם. ה-URL והמפתח נעלמו — הם בתוך האפליקציה, וקוד הרשימה
+   מגיע מהלינק. זה כל מה שנשאר מ"ההגדרות" שפעם היו צריכות למלא. */
+document.getElementById("setSave").onclick = () => {
+  state.cfg.name = document.getElementById("setName").value.trim();
   save(LS_CFG, state.cfg);
   setOverlay.hidden = true;
-
-  if (isSynced()) {
-    if (!wasSynced && state.items.length) {
-      for (const row of state.items) enqueue({ t: "add", row });
-      save(LS_QUEUE, state.queue);
-    } else if (changedList) {
-      state.queue = []; save(LS_QUEUE, state.queue);
-    }
-    startPolling();
-    await sync();
-  } else {
-    if (pollTimer) clearInterval(pollTimer);
-    setSyncState("local");
-  }
   render();
 };
 
@@ -1544,6 +1659,9 @@ document.getElementById("ordList").addEventListener("click", e => {
     state.cfg.catOrder = ids;
   }
   save(LS_CFG, state.cfg);
+  // הסדר משותף למשפחה, לא מקומי למכשיר
+  enqueue({ t: "cfg", catOrder: state.cfg.catOrder || [], catHidden: state.cfg.catHidden || [] });
+  sync();
   renderOrder();
   render();
 });
@@ -1555,6 +1673,8 @@ document.getElementById("ordReset").onclick = () => {
   delete state.cfg.catOrder;
   delete state.cfg.catHidden;
   save(LS_CFG, state.cfg);
+  enqueue({ t: "cfg", catOrder: [], catHidden: [] });
+  sync();
   renderOrder(); render();
   toast("הסדר אופס");
 };
@@ -1645,10 +1765,25 @@ if (SpeechRec) {
   document.head.appendChild(apple);
 })();
 
+/** מוודא שיש קוד רשימה תקין. גרסאות קודמות שמרו קוד קצר כמו "kremer-x7q2m9",
+    שכללי האבטחה דוחים — מייצרים חדש ומעלים אליו את מה שכבר קיים מקומית. */
+function ensureListId() {
+  if (isSynced()) return false;
+  state.cfg.listId = makeListId();
+  delete state.cfg.url;              // שאריות מגרסת Supabase
+  delete state.cfg.key;
+  save(LS_CFG, state.cfg);
+  for (const row of state.items) enqueue({ t: "add", row });
+  save(LS_QUEUE, state.queue);
+  return true;
+}
+
 const joined = consumeShareLink();
-setSyncState(isSynced() ? "pending" : "local");
+ensureListId();
+setSyncState("pending");
 render();
-if (isSynced()) { startPolling(); sync(); }
+startPolling();
+sync(true);
 if (joined) {
   toast("מחוברים לרשימה המשפחתית ✅");
   // מי שהצטרף דרך לינק עדיין צריך לומר מי הוא
