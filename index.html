@@ -32,7 +32,7 @@
   --amber-deep: #c99a22;
   --rule:       rgba(242, 237, 225, 0.20);
   --rule-soft:  rgba(242, 237, 225, 0.10);
-  --err:        #e4705c;
+  --err:        #e08a74;   /* גיר אדום — כישלון והרס בלבד */
 
   /* מרווח הסרגול הוא רשת הפריסה האמיתית. הכל ננעל על קו. */
   --pitch: 39px;
@@ -124,7 +124,7 @@ h1 {
 .status .dot { width: 6px; height: 6px; background: currentColor; flex: none; }
 .status.is-ok { color: var(--chalk-2); }
 .status.is-pending { color: var(--chalk-2); }
-.status.is-err { color: var(--err); border-color: rgba(228,112,92,.45); }
+.status.is-err { color: var(--err); }
 
 /* הקו הכבד שמתחת לכותרת — קו גיר, לא גבול של כרטיס */
 .progress {
@@ -169,7 +169,6 @@ main {
   font-size: var(--t-sm); color: var(--chalk-2); flex: none;
   margin-inline-start: auto;
 }
-.chip { display: none; }
 
 /* שורת מוצר — כתובה על קו, לא בתוך קופסה */
 .ln {
@@ -255,7 +254,6 @@ main {
 .qt:last-child { margin-left: 0; }
 .qt:hover { color: var(--chalk); }
 .qt.in { color: var(--chalk); border-bottom-color: var(--chalk); }
-.qt .e { display: none; }
 
 /* ---- המחבר, נעוץ לתחתית ---- */
 .composer-wrap { padding: 9px var(--gut) 4px; }
@@ -373,16 +371,14 @@ nav button.on:after {
   position: relative; cursor: pointer;
   padding: 9px 0; border-bottom: 1px solid var(--rule-soft);
   display: flex; align-items: baseline; gap: 8px;
-  flex: 1 1 42%;
+  flex: 1 1 100%;
 }
-.prod .e { display: none; }
 .prod .n {
   font-family: "Suez One", Alef, serif; font-size: var(--t-xl);
   color: var(--chalk); letter-spacing: -.015em;
   transition: color var(--dur) var(--ease);
 }
 .prod:hover .n { color: var(--chalk); }
-.prod { flex: 1 1 100%; }
 .prod.in .n { color: var(--chalk); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .prod .badge {
   position: static; background: none; color: var(--chalk-3);
@@ -468,15 +464,17 @@ nav button.on:after {
   font-size: var(--t-xl); color: var(--chalk-2); margin-bottom: 7px;
 }
 
+/* הודעה קצרה נכתבת בגיר בשולי הלוח — לא לוח קרם מלא,
+   ולא מעל שורת הכתיבה שבדיוק השתמשו בה */
 .toast {
   position: fixed; bottom: 96px; inset-inline: var(--gut); z-index: 95;
-  background: var(--chalk); color: var(--slate);
+  background: var(--slate-deep); color: var(--chalk);
+  border: 1px dashed var(--rule);
   font-size: var(--t-sm); text-align: center;
-  padding: 12px; animation: up 260ms var(--ease);
+  padding: 10px; animation: up 260ms var(--ease);
 }
 .toast[hidden] { display: none; }
 
-.item-sub, .bit, .stepper, .tiles, .tile { display: none; }
 
 /* ---- מסך רחב: הלוח נשאר לוח, התוכן ממורכז ---- */
 @media (min-width: 620px) {
@@ -1441,29 +1439,6 @@ const openCount = () => state.items.filter(i => !i.done).length;
 const ico = (id, cls) => '<svg class="i' + (cls ? " " + cls : "") +
   '" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
 
-/* צ'יפ זהות המדור — צבע נגזר מנוסחה אחת לכל שנים-עשר המדורים, ולכן
-   הניגודיות זהה בכולם במקום שתים-עשרה בחירות ידניות */
-const chip = c => '<span class="chip" style="--h:' + (c.h || 220) +
-  ';--s:' + (c.s == null ? 45 : c.s) + '%">' + c.icon + "</span>";
-
-/* הערה ומי הוסיף יושבים על שורה אחת — שורת פריט בת שלוש שורות
-   היא שורה שצריך לעצור כדי לקרוא */
-function subLine(it) {
-  const bits = [];
-  if (it.note) bits.push('<span class="bit is-note">' + ico("pencil", "sm") + esc(it.note) + "</span>");
-  if (it.added_by) bits.push('<span class="bit">' + ico("user", "sm") + esc(it.added_by) + "</span>");
-  return bits.length ? '<span class="item-sub">' + bits.join("") + "</span>" : "";
-}
-
-function stepperHtml(it) {
-  return '<div class="stepper">' +
-    '<button data-act="minus" aria-label="פחות">' + ico("minus", "sm") + "</button>" +
-    '<span class="val num">' + it.qty + "</span>" +
-    (it.unit ? '<span class="unit">' + esc(it.unit) + "</span>" : "") +
-    '<button data-act="plus" aria-label="עוד">' + ico("plus", "sm") + "</button></div>";
-}
-
-
 /* =========================================================================
    6b. רצועת הוספה מהירה — נקישה אחת, בלי הקלדה ובלי להחליף לשונית
    ========================================================================= */
@@ -1503,7 +1478,6 @@ function quickHtml() {
     h += '<button class="qt' + (inList ? " in" : "") + '"' +
          ' data-name="' + esc(p.name) + '" data-cat="' + esc(p.cat) +
          '" data-emoji="' + esc(p.emoji) + '">' +
-         '<span class="e">' + esc(p.emoji) + "</span>" +
          '<span class="n">' + esc(p.name) + "</span></button>";
   }
   return h + "</div>";
@@ -1563,8 +1537,7 @@ function prodCard(name, emoji, cat, badge) {
           '" data-cat="' + esc(cat) + '" data-emoji="' + esc(emoji) + '"' +
           (inList ? ' data-id="' + esc(inList.id) + '"' : "") + ">";
   if (badge) h += '<span class="badge num">' + esc(badge) + "</span>";
-  h += '<span class="e">' + esc(emoji) + "</span>" +
-       '<span class="n">' + esc(name) + "</span>";
+  h +=        '<span class="n">' + esc(name) + "</span>";
   if (inList) {
     h += '<div class="mini"><button data-act="minus" aria-label="פחות">' + ico("minus", "sm") + "</button>" +
          '<span class="v num">' + inList.qty + "</span>" +
@@ -1661,13 +1634,11 @@ function updateChrome() {
   qs.innerHTML = state.tab === "list" ? quickHtml() : "";
 
   /* פס ההתקדמות — הסימן היחיד שצריך בסופר כדי לדעת כמה נשאר */
+  /* הקו הכבד הוא חלק מהלוח, לא מחוון. הוא נשאר גם כשהלוח ריק. */
   const prog = document.getElementById("progress");
-  if (state.tab === "list" && total > 0) {
-    prog.hidden = false;
-    document.getElementById("progressBar").style.width = (done / total * 100) + "%";
-  } else {
-    prog.hidden = true;
-  }
+  prog.hidden = state.tab !== "list";
+  document.getElementById("progressBar").style.width =
+    total > 0 ? (done / total * 100) + "%" : "0%";
 
   /* הפעולה הראשית, על מדף קבוע מעל הניווט */
   const dock = document.getElementById("finishDock");
@@ -1837,7 +1808,7 @@ function updateSuggestions() {
 
   box.innerHTML = hits.map(h =>
     '<button class="chip" data-name="' + esc(h.name) + '" data-cat="' + esc(h.cat) +
-    '" data-emoji="' + esc(h.emoji) + '">' + esc(h.emoji) + " " + esc(h.name) + "</button>").join("");
+    '" data-emoji="' + esc(h.emoji) + '">' + esc(h.name) + "</button>").join("");
 }
 
 document.getElementById("suggest").addEventListener("click", e => {
@@ -1860,6 +1831,18 @@ function toast(text) {
   const el = document.getElementById("toast");
   document.getElementById("toastText").textContent = text;
   el.hidden = false;
+  /* ההודעה נכתבת בשולי הלוח, מעל כל מה שקבוע ברגל המסך. מדף הסיום
+     מופיע ונעלם, אז נמדד הגבוה מביניהם בזמן ההצגה ולא נקבע מראש */
+  let edge = Infinity;
+  for (const id of ["finishDock", "composerWrap"]) {
+    const n = document.getElementById(id);
+    if (n && n.offsetParent !== null) edge = Math.min(edge, n.getBoundingClientRect().top);
+  }
+  const nav = document.querySelector("nav");
+  if (nav) edge = Math.min(edge, nav.getBoundingClientRect().top);
+  el.style.bottom = (isFinite(edge) && edge > 0
+    ? Math.round(document.documentElement.clientHeight - edge) + 10
+    : 96) + "px";
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, 2400);
 }
@@ -2029,7 +2012,6 @@ function renderOrder() {
   const cats = catOrder();
   document.getElementById("ordList").innerHTML = cats.map((c, i) =>
     '<div class="ord-row' + (hidden.has(c.id) ? " off" : "") + '" data-id="' + c.id + '">' +
-      chip(c) +
       '<span class="nm">' + esc(c.name) + "</span>" +
       '<button data-o="up"' + (i === 0 ? " disabled" : "") + ' aria-label="העלה">' +
         ico("up", "sm") + "</button>" +
