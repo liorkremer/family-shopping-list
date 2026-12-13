@@ -1,273 +1,457 @@
 ---
 name: רשימת קניות משפחתית
-description: Hebrew RTL family shopping list — the shared-list canon, finished past the category.
+description: Hebrew RTL family shopping list drawn as a market chalk board — slate ground, chalk marks, one amber.
 colors:
-  bg: "#f7f6f3"
-  surface: "#ffffff"
-  sunken: "#efede7"
-  line: "#e4e1d9"
-  line-soft: "#efece5"
-  ink: "#17171b"
-  ink-2: "#5c5a54"
-  ink-3: "#6f6c65"
-  accent: "#0d7a52"
-  accent-hi: "#0a6243"
-  accent-ink: "#ffffff"
-  accent-soft: "#e4f1ea"
-  warn: "#9a5208"
-  warn-soft: "#fbf0e2"
-  err: "#b42318"
-  err-soft: "#fdeceb"
+  slate: "#22302b"
+  slate-deep: "#1b2621"
+  slate-lift: "#2a3932"
+  chalk: "#f2ede1"
+  chalk-2: "#c3c9c0"
+  chalk-3: "#9aa39b"
+  amber: "#e8b93f"
+  amber-deep: "#c99a22"
+  rule: "rgba(242, 237, 225, 0.20)"
+  rule-soft: "rgba(242, 237, 225, 0.10)"
+  err: "#e4705c"
 typography:
-  title:
-    fontFamily: "Rubik, 'Segoe UI', system-ui, -apple-system, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 700
-    lineHeight: 1.45
-    letterSpacing: "-0.022em"
-  item:
-    fontFamily: "Rubik, 'Segoe UI', system-ui, -apple-system, sans-serif"
-    fontSize: "1.0625rem"
-    fontWeight: 600
-    lineHeight: 1.25
-    letterSpacing: "-0.012em"
-  body:
-    fontFamily: "Rubik, 'Segoe UI', system-ui, -apple-system, sans-serif"
-    fontSize: "0.9375rem"
+  board-title:
+    fontFamily: "Suez One, Alef, serif"
+    fontSize: "1.8125rem"
     fontWeight: 400
-    lineHeight: 1.45
-    letterSpacing: "normal"
+    lineHeight: 1
+    letterSpacing: "-0.015em"
+  product:
+    fontFamily: "Suez One, Alef, serif"
+    fontSize: "1.5625rem"
+    fontWeight: 400
+    lineHeight: 1.1
+    letterSpacing: "-0.015em"
+  aisle:
+    fontFamily: "Suez One, Alef, serif"
+    fontSize: "0.8125rem"
+    fontWeight: 400
+    letterSpacing: "0.02em"
+  quantity:
+    fontFamily: "Alef, 'Segoe UI', system-ui, sans-serif"
+    fontSize: "1.1875rem"
+    fontWeight: 400
+    letterSpacing: "0.01em"
+  body:
+    fontFamily: "Alef, 'Segoe UI', system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.4
+  apparatus:
+    fontFamily: "Alef, 'Segoe UI', system-ui, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 400
+    lineHeight: 1.4
   label:
-    fontFamily: "Rubik, 'Segoe UI', system-ui, -apple-system, sans-serif"
-    fontSize: "0.75rem"
-    fontWeight: 600
+    fontFamily: "Alef, 'Segoe UI', system-ui, sans-serif"
+    fontSize: "0.6875rem"
+    fontWeight: 400
     lineHeight: 1.3
-    letterSpacing: "normal"
 rounded:
-  sm: "9px"
-  md: "13px"
-  lg: "18px"
-  pill: "999px"
+  none: "0px"
 spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "14px"
-  lg: "22px"
-  gutter: "16px"
+  pitch: "39px"
+  gut: "20px"
 components:
-  button-primary:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.accent-ink}"
-    rounded: "{rounded.sm}"
-    padding: "13px 16px"
-  button-primary-hover:
-    backgroundColor: "{colors.accent-hi}"
-    textColor: "{colors.accent-ink}"
-  button-ghost:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.sm}"
-    padding: "13px 16px"
-  item-tile:
-    textColor: "{colors.ink}"
+  ln:
+    textColor: "{colors.chalk}"
+    typography: "{typography.product}"
+    rounded: "{rounded.none}"
+    padding: "6px 0 5px"
+    height: "{spacing.pitch}"
+  ln-done:
+    textColor: "{colors.chalk-3}"
+  ln-quantity:
+    textColor: "{colors.amber}"
+    typography: "{typography.quantity}"
+  cat-name:
+    textColor: "{colors.amber}"
+    typography: "{typography.aisle}"
+  cat-count:
+    textColor: "{colors.chalk-2}"
+    typography: "{typography.apparatus}"
+  composer:
+    backgroundColor: "transparent"
+    textColor: "{colors.chalk}"
+    rounded: "{rounded.none}"
+    padding: "9px 13px 9px 9px"
+  add-btn:
+    backgroundColor: "{colors.amber}"
+    textColor: "{colors.slate}"
+    rounded: "{rounded.none}"
+    width: "46px"
+    height: "46px"
+  add-btn-hover:
+    backgroundColor: "{colors.amber-deep}"
+  mic-btn:
+    backgroundColor: "transparent"
+    textColor: "{colors.chalk-2}"
+    width: "46px"
+    height: "46px"
+  mic-btn-recording:
+    textColor: "{colors.amber}"
+  finish-btn:
+    backgroundColor: "transparent"
+    textColor: "{colors.chalk}"
+    typography: "{typography.quantity}"
+    rounded: "{rounded.none}"
+    padding: "13px"
+    width: "100%"
+  qt:
+    backgroundColor: "transparent"
+    textColor: "{colors.chalk-3}"
+    typography: "{typography.body}"
+    padding: "7px 0"
+  qt-in:
+    textColor: "{colors.chalk}"
+  prod:
+    textColor: "{colors.chalk}"
+    typography: "{typography.product}"
+    rounded: "{rounded.none}"
+    padding: "9px 0"
+  sheet:
+    backgroundColor: "{colors.slate-lift}"
+    textColor: "{colors.chalk}"
+    rounded: "{rounded.none}"
+    padding: "22px 20px"
+  btn:
+    backgroundColor: "{colors.amber}"
+    textColor: "{colors.slate}"
+    typography: "{typography.body}"
+    rounded: "{rounded.none}"
+    padding: "14px"
+  btn-hover:
+    backgroundColor: "{colors.amber-deep}"
+  btn-ghost:
+    backgroundColor: "transparent"
+    textColor: "{colors.chalk-2}"
+    rounded: "{rounded.none}"
+    padding: "14px"
+  suggest-chip:
+    backgroundColor: "transparent"
+    textColor: "{colors.chalk-2}"
+    typography: "{typography.apparatus}"
+    rounded: "{rounded.none}"
+    padding: "5px 10px"
+  status:
+    textColor: "{colors.chalk-2}"
     typography: "{typography.label}"
-    rounded: "16px"
-    padding: "8px 5px 9px"
-    size: "80px"
-  item-tile-done:
-    backgroundColor: "{colors.sunken}"
-    textColor: "{colors.ink-3}"
-  tile-qty-badge:
-    rounded: "{rounded.pill}"
-    padding: "3px 6px"
-  aisle-chip:
-    rounded: "{rounded.sm}"
-    size: "31px"
-  product-tile:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink-2}"
-    typography: "{typography.label}"
-    rounded: "{rounded.md}"
-    padding: "12px 7px 10px"
-  product-tile-in-list:
-    backgroundColor: "{colors.accent-soft}"
-    textColor: "{colors.accent}"
-  stepper:
-    backgroundColor: "{colors.sunken}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
-    padding: "2px"
-  tile-check:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.accent-ink}"
-    rounded: "{rounded.pill}"
-    size: "19px"
+    padding: "4px 0"
+  nav-badge:
+    backgroundColor: "{colors.amber}"
+    textColor: "{colors.slate}"
+    rounded: "{rounded.none}"
+    height: "17px"
+    padding: "0 4px"
 ---
 
-# Design System
+# Design System: רשימת קניות משפחתית
 
 ## Overview
 
-The owner named **Bring!** as the bar, and Bring! is not a list of rows — it is
-a grid of coloured product tiles under aisle headings. A first pass kept the
-incumbent row list and raised only its finish; the owner looked at it and said it
-was indistinguishable from what it replaced, and he was right. The structure is
-the design here, so the structure changed.
+**Creative North Star: "The Market Chalk Board"**
 
-**The list is a tile grid.** One tile per item, four across on a phone, tinted
-with its aisle hue. Tapping anywhere on a tile marks it bought; it desaturates
-and drops into a "בעגלה" block at the foot of the list, so everything above the
-fold is always what is still missing.
+This is the slate board hung over a stall at Mahane Yehuda or the Carmel: a deep
+green-black ground that owns the whole surface, warm chalk white as the only text
+colour, market amber as the single other colour in the system, and divisions made
+of nothing but ruled chalk lines and the dust of what was wiped. The board is one
+continuous surface. It has no cards, no tiles, no rounded corners and no shadows,
+because a board does not have any — every corner radius in the system is `0px`
+and the stylesheet carries no `box-shadow` at all.
 
-What is not standard is the finish. Alongside it the finish refuses the category defaults: the system sans, emoji
-standing in for icons, untouched focus rings and scrollbars, one undifferentiated
-fade for every transition. Every one of those is decided here. But finish alone
-was not the brief, and shipping only finish is what failed the first time.
+The world is held by material restraint rather than by ornament. Two Hebrew faces,
+each at a single weight, carry everything: Suez One writes the things you read at
+arm's length and Alef sets all the apparatus, because chalk has one weight. State
+is drawn, never recoloured: a rule, an underline, a dot, a strikethrough. Depth is
+a two-stop tonal step (`#22302b` board, `#1b2621` nav shelf, `#2a3932` sheet) and
+two broad radial smears of 5–7.5% chalk fixed to the viewport, standing in for old
+dust with no image and no network request.
 
-Two constraints shape every decision and outrank taste:
+Two constraints outrank taste, and both were measured on the shipped file rather
+than assumed. The board is read one-handed in a supermarket under fluorescent
+light, so product names run at 25px and every text pair was measured against the
+`#22302b` ground: product name 11.78:1, aisle name and quantity and quick-strip
+item 7.50:1, day-and-count subtitle and aisle count 8.15:1, composer placeholder
+5.30:1, and a wiped line's name, quantity and attribution all 5.30:1. And the app
+is one file with zero runtime network requests, so both faces ship as embedded
+base64 Hebrew subsets (~31KB together) and all twenty-one icons are hand-drawn
+SVG symbols in an inline sprite on a 24 grid at 1.75 stroke.
 
-1. **It is read in a supermarket.** One hand, a moving cart, overhead fluorescent
-   light. The whole tile is the tap target, so marking an item needs no aim;
-   contrast is measured and never below 4.5:1 (worst tile 6.55 light, 5.57 dark);
-   and aisle headers stick so you always know which aisle you are standing in.
-2. **It is one file with zero runtime network requests.** The typeface is
-   embedded as a 23KB base64 woff2 subset. There is no CDN, no icon package, no
-   image file. Anything visual is embedded, drawn in CSS, or authored as SVG.
+What this world rejects is on the record, because both were built and both were
+rejected with the same sentence: the pale ground with one accent, and the grid of
+coloured tiles. Neither is a straw man — they are the two previous builds of this
+same app.
+
+**Key Characteristics:**
+- Slate edge to edge; no chrome colour, no second background anywhere on the board
+- Chalk white is the only text colour; its two dimmer stops mean smeared and dust
+- Amber means a quantity, something pressable, or an aisle name — and nothing else
+- Zero radii, zero shadows, one continuous surface divided only by ruled lines
+- One font weight (400) in both faces, deliberately
+- The 39px rule pitch is the layout grid; everything locks to a line
 
 ## Colors
 
-Strategy: **Restrained.** A warm near-white ground, a cooler recessed layer, and
-one accent that carries every meaning that matters.
+A green-black slate, warm chalk in three stops of wear, and one amber that is
+rationed by law.
 
-`accent` (#0d7a52) is the only colour with authority. It means exactly three
-things: the primary action, a checked item, and a healthy sync. It is never
-decoration. `warn` means the network is waiting. `err` means something failed.
-Nothing else gets colour.
+### Primary
+- **Market Amber** (#e8b93f): The one other colour in the system. It is the
+  quantity beside a product name, the aisle name on its half-erased rule, the
+  filled plus on the composer and the sheet's commit button, the open-item count
+  on the nav, the caret, the selection, the focus ring, and the stroke that
+  strikes a wiped line. Nothing else.
+- **Amber Deep** (#c99a22): Pressed and hover state of filled amber controls only.
 
-The ground is #f7f6f3, not #ffffff — pure white glares under supermarket
-lighting, and the warm tint is what gives the tinted aisle tiles something to sit
-on without either of them looking washed.
+### Neutral
+- **Slate** (#22302b): The board. Owns the full surface edge to edge, carries the
+  two fixed chalk-dust radial smears, and is also the ink colour on filled amber.
+- **Slate Deep** (#1b2621): The nav shelf, and the `theme-color` the OS paints.
+  One step down, not a different material.
+- **Slate Lift** (#2a3932): Bottom sheets only, over a `rgba(16,22,19,.72)` scrim.
+- **Chalk** (#f2ede1): Fresh chalk. All live text: product names, the title, the
+  input, the active quick-strip item, the progress fill.
+- **Chalk Smeared** (#c3c9c0): Chalk rubbed but still legible — counts, status,
+  sheet notes, ghost-button labels, the note dot.
+- **Chalk Dust** (#9aa39b): What has already been wiped, and the quietest
+  apparatus — placeholders, attribution, inactive quick-strip items, labels.
+- **Rule** (rgba(242,237,225,0.20)): Every ruled chalk line and dashed box edge.
+- **Rule Soft** (rgba(242,237,225,0.10)): The line each product row is written on.
+- **Clay Red** (#e4705c): Failure and destruction only — sync error status, a
+  sheet's error note, the delete link.
 
-Dark mode is a full remap of the same roles, not an inversion
-(`accent` lifts to #2fbd84 so it still carries on a #141416 ground), and it is
-driven by `prefers-color-scheme` with matching `theme-color` meta tags.
+### Named Rules
 
-**Aisle identity is generated, not hand-picked.** Each of the twelve aisles
-carries an `h` (hue) and `s` (saturation) in the `CATS` array, and the chip is
-drawn with `hsl(var(--h) var(--s) 92%)` on a `hsl(var(--h) calc(var(--s) + 12%) 28%)`
-glyph. One formula, so all twelve chips sit at identical contrast and read as a
-set. Adding an aisle means adding two numbers, never choosing a colour. Do not
-replace this with twelve literal hex values.
+**The Amber Law.** Amber may mean exactly three things — a quantity, something
+pressable, and an aisle name — plus the strike on a wiped line, which is the
+signature move. Nothing else on the board is ever amber. This law was broken once
+and repaired: nine states were moved off amber to restore it, and the progress
+fill is chalk white rather than amber for exactly that reason. The audit test is
+one pass down the screen: every amber pixel must answer "how many", "you can
+press this", "which aisle", or "this one is wiped".
+
+**The Chalk Mark Rule.** Every other state is a chalk mark, never a colour
+change: the active quick-strip item gets a 2px chalk underline, a catalogue line
+already on the list gets a chalk `text-decoration: underline`, a line somebody
+else changed gets a 6px chalk square in the margin, a note is a 6px smeared-chalk
+square, the live tab gets a 2px chalk bar at the top of its button, and a wiped
+line goes to dust grey with an amber strike. No state anywhere changes a
+background colour.
 
 ## Typography
 
-**One family: Rubik** (Hebrew by Meir Sadan), variable 300–900, OFL, embedded.
-Product UI does not need a display/body pairing; weight and size carry the whole
-hierarchy.
+**Display Font:** Suez One (fallback Alef, serif) — a single-weight Hebrew display
+face with slab-like, stencil-adjacent terminals; it is the crate-stencil voice of
+the world and it writes only what has to be read while moving.
 
-The scale is fixed rem at roughly a 1.2 ratio — never `clamp()`. Users read this
-at a consistent distance, and a heading that shrinks with the viewport is worse,
-not better.
+**Apparatus Font:** Alef (fallback "Segoe UI", system-ui, sans-serif) — a plain,
+high-legibility Hebrew text face that sets every label, count, field and hint.
 
-| token | size | used for |
-|---|---|---|
-| `--t-xs` | 12px | labels, counts, the sub-line, hints |
-| `--t-sm` | 13px | aisle names, notes, sheet copy |
-| `--t-md` | 15px | body, form fields, buttons |
-| `--t-lg` | 17px | **item names**, the composer, search |
-| `--t-xl` | 20px | page title, sheet titles |
+Both ship as self-hosted base64 woff2 Hebrew subsets, ~31KB together, at
+`font-weight: 400` and `font-display: block`. There is no second weight in the
+system and no synthetic bolding: chalk has one weight.
 
-Every number in the interface — quantities, counts, badges — carries
-`font-variant-numeric: tabular-nums`. A quantity badge must not change width when
-it goes from 9 to 10.
+### Hierarchy
+- **Board Title** (Suez One 400, 1.8125rem / 29px, line-height 1, -0.015em): The
+  app name at the head of the board, and nothing else.
+- **Product** (Suez One 400, 1.5625rem / 25px, line-height 1.1, -0.015em): Product
+  names on the board, catalogue lines, sheet headings and empty-state headlines.
+  This is the arm's-length size and it is the one size that may not shrink.
+- **Aisle** (Suez One 400, 0.8125rem / 13px, +0.02em): Aisle names, small and
+  tracked out, sitting in amber against the half-erased section rule.
+- **Quantity** (Alef 400, 1.1875rem / 19px, +0.01em, tabular numerals): The amber
+  quantity beside a name; also the composer field, the search field and the
+  finish control's label.
+- **Body** (Alef 400, 1rem / 16px, line-height 1.4): Quick-strip items, sheet
+  inputs, reorder rows.
+- **Apparatus** (Alef 400, 0.8125rem / 13px): The day-and-count subtitle, aisle
+  counts, sheet notes, suggestion chips.
+- **Label** (Alef 400, 0.6875rem / 11px, line-height 1.3): Status, attribution,
+  field labels, the composer hint, tab names.
+
+All numerals in counts, quantities and badges run `font-variant-numeric:
+tabular-nums`, so a changing count never shifts the marks beside it.
 
 ## Layout
 
-The body is a fixed `100dvh` grid of four bands — header, list, the primary-action
-dock, nav — with
-`overflow: hidden`. **The list is the scroll container, not the document.** This
-is load-bearing: it is what lets aisle headers pin to the top of the list instead
-of sliding under the page header and disappearing. If you change the body to
-`min-height`, you break the sticky headers.
+The document is a five-row `grid` on `100dvh` with `overflow: hidden`, and only
+the board itself scrolls: header, finish shelf, composer and nav are fixed rows.
+RTL is set on `<html>`, and every directional value is logical (`inset-inline`,
+`margin-inline-start`, `padding-inline`) — there are no left/right physical
+offsets in the layout.
 
-Because the scroll container has 14px of padding, the sticky aisle header is
-offset `top: -14px` with a compensating `padding-top: 21px`. That offset is not a
-hack to tidy away; without it the padding band shows scrolling content above the
-pinned header.
+**The Pitch Rule.** The chalk rule pitch is the real grid: `--pitch: 39px` is the
+minimum height of a product line, and every row on the board locks to a line
+rather than to a box. Vertical steps elsewhere are deliberately odd-numbered
+(5, 6, 7, 9, 11, 13, 17, 22, 26px) so nothing reads as a mechanical 8pt rhythm —
+the board was ruled by hand.
 
-Above 620px the content centres in a 608px column via
-`padding-inline: max(16px, calc((100% - 608px) / 2))` on the header bar, progress
-bar, list and nav — the backgrounds stay full-bleed, only the content centres.
+The horizontal gutter is a single token, `--gut: 20px`, applied to the header,
+board, composer, finish shelf and nav alike, so the whole stack shares one edge.
+The quick strip deliberately breaks that edge with `margin: 0 -20px` and a
+left-fading mask, so it reads as running off the side of the board.
 
-Responsive behaviour is structural. Nothing about the type scale is fluid.
+One breakpoint, at `min-width: 620px`: the gutter becomes
+`max(20px, (100% - 608px) / 2)` on every one of those rails at once. The board
+stays a board and simply centres; it never becomes a multi-column layout. The
+catalogue's `.grid` is `flex-wrap` with a `0 22px` gap and its lines are forced
+to `flex: 1 1 100%`, so the catalogue is a single column of lines at every width.
+
+Aisle headers are `position: sticky; top: 0` with a
+`linear-gradient(var(--slate) 86%, transparent)` backing, so the aisle you are
+standing in stays named while its products scroll under it.
 
 ## Elevation & Depth
 
-Three shadows, each with both an offset and a blur. A zero-offset coloured halo
-is not a shadow and does not belong here.
+**Shadow Vocabulary: none.** There is no `box-shadow` anywhere in the system, and
+no `filter: drop-shadow`. A board is one continuous surface; depth is tonal and
+nothing is lifted off it.
 
-- `--sh-1` — resting surfaces: tiles, catalog cards, the composer
-- `--sh-2` — lifted and focused: the primary action, a focused field
-- `--sh-3` — bottom sheets and the toast
+**The One Surface Rule.** Separation is earned three ways and no others: a tonal
+step in the slate (`#22302b` board → `#1b2621` nav shelf → `#2a3932` sheet), a
+ruled chalk line (`1px`/`2px`/`3px` of `--rule` or `--rule-soft`), or a scrim
+(`rgba(16,22,19,.72)` behind a sheet). The only blur in the system is the 1.6px
+`filter: blur()` on the dust animation, which is chalk behaviour, not elevation.
 
-The header and nav are translucent with `backdrop-filter: saturate(180%) blur(14px)`
-so content reads as passing beneath them. That is the only use of blur, and it is
-a specific effect, not decoration.
+The board's own texture is two fixed radial smears of chalk at 7.5% and 5%
+opacity, `background-attachment: fixed`, so the dust belongs to the board and not
+to the scroll.
 
 ## Shapes
 
-`9px` for fields and inner controls, `13px` for catalog cards, `16px` for list
-tiles, `18px` for the composer and sheets, full pill for the stepper, status,
-badges and the confirm mark. The circle is reserved for state, never for
-structure: the only round things in the interface are the quantity badge, the
-status dot and the mark that lands on a tile when you buy it.
+Every corner in the system is square: `border-radius` is `0` throughout, and the
+one inherited rounded chip is explicitly reset to `border-radius: 0`. Nothing is
+a pill, nothing is a circle except inside an icon's own 24-grid drawing.
+
+Form language is drawn, not contained:
+- **The ruled line.** A `1px solid rgba(242,237,225,0.10)` bottom border under
+  each product line; the last line in an aisle drops it.
+- **The half-erased rule.** The aisle header's filler is a 2px
+  `repeating-linear-gradient` of chalk segments and gaps (26/7/37/6px), which is
+  what a rule looks like after a sleeve has been over it.
+- **The dashed chalk box.** `2px dashed rgba(242,237,225,0.20)` is the shape of
+  every container that holds input or a command: the composer, the finish control,
+  the search field. A dashed box is chalk drawn around something, not a card.
+- **The chalk square.** 6px solid squares, never dots, mark a note and an unseen
+  change; the status indicator is the same square at `currentColor`.
+
+Icons are twenty-one hand-drawn SVG symbols on a 24 grid, `stroke-width: 1.75`,
+round caps and joins, `fill: none`, at 15/20/25px. There are no icon fonts, no
+icon packages and no emoji in any interface role.
 
 ## Components
 
-**Icons.** Twenty-one authored SVG `<symbol>`s in a sprite at the top of `<body>`,
-all on a 24px grid at `stroke-width: 1.75`, round caps and joins, referenced with
-`<use href="#i-name">` through the `ico()` helper. Emoji are **never** an icon.
-Emoji appear only as product imagery, on a 36px `--sunken` plate so a pale product
-like 🧻 still reads — that is content, the way Bring! uses product photographs.
+**Chalk Line (`.ln`) — the signature component.** One product written on a ruled
+line: the Suez One name at 25px, then, pushed to the far margin, an optional note
+square, an optional attribution initial in dust grey, and the amber quantity.
+Baseline-aligned, `min-height: 39px`, the full width of the line is the tap
+target, `role="button"` with `aria-pressed`. Wiped state (`.is-done`) takes the
+name to dust grey with a 2px amber `line-through` and dims the quantity and
+attribution to dust. The wipe itself (`.just-done`) is a 420ms chalk flash to 17%
+white behind the line plus a 1.6px blur pulse on the name, both easing on
+`cubic-bezier(.16,1,.3,1)`, and it fires on the live element in place.
 
-**States.** Every interactive element ships default, hover, active, focus-visible
-and disabled. The tile adds bought; the sync pill adds ok / pending / error;
-product tiles and quick tiles add an in-list state.
+**The Live Node Rule.** `render()` replaces `#view`'s `innerHTML`, so any
+transition declared on a list element dies the moment the list is re-rendered.
+`toggleLine()` therefore toggles classes on the live node and updates only the
+section count and the chrome — it never re-renders and never re-sorts. Items sort
+on `created_at` alone, so the board never reorders under the hand. Breaking this
+rule does not throw and does not look broken in code review; it silently kills
+the signature move. Any future state that must animate on the board is applied
+the same way, to the live node.
 
-**Browser surfaces are part of the system.** `::selection`, `caret-color`,
-`accent-color`, `::placeholder`, both scrollbar stacks and `:focus-visible` are
-all themed from the palette, and `-webkit-tap-highlight-color` is cleared. This is
-the cheapest signal that a page was built rather than assembled, and it is the one
-most often skipped.
+**Aisle Header (`.cat-head`).** Sticky at the top of the scroller: an amber Suez
+One aisle name at 13px, then the half-erased repeating rule filling the width,
+then the open count in smeared chalk pushed to the far end. Baseline-aligned, no
+background of its own beyond the slate fade that lets products pass under it.
 
-**Motion.** 140–320ms on `cubic-bezier(.16, 1, .3, 1)`. Motion reports state and
-nothing else; there is no page-load choreography. There is exactly one authored
-moment: checking an item off. The check strokes itself in over 260ms via
-`stroke-dasharray`, the name takes a strikethrough, the product emoji desaturates,
-the tile flies down to the "בעגלה" block with a FLIP transform rather than
-jumping, the aisle count drops, and the progress bar advances. The class is
-toggled on the live node — never re-rendered into place, or none of it runs. `prefers-reduced-motion` collapses all of it.
+**Composer (`.composer`).** The dashed chalk box pinned above the nav: an
+auto-growing borderless `textarea` at 19px with a dust-grey placeholder and an
+amber caret, an unfilled chalk mic button (amber and pulsing at 1.1s while
+recording), and the filled amber plus at 46×46 — the only filled amber on the
+board. Hover deepens the amber to `#c99a22`; active scales to `.93`. Under it sit
+dust-grey suggestion chips (`1px` chalk rule, square, hover brightens text and
+border) and an 11px hint whose code samples are marked with a chalk underline
+instead of a monospace face.
+
+**Finish Control (`.finish-btn`).** Full-width dashed chalk box, Suez One at 19px,
+with the in-cart count in amber; hover lifts the border to dust grey, active
+scales to `.987`, and it enters with a 320ms 9px rise the first time it appears.
+It sits on a fixed shelf above the nav and is hidden until something is wiped.
+
+**Quick Strip (`.qt`).** A horizontally scrolling row of bare text buttons at 16px
+in dust grey, 18px apart, scrollbar hidden, left-masked. Hover goes to chalk; a
+name already on the list (`.in`) goes to chalk and gains a 2px chalk bottom
+border. No chip, no background, no radius. Its scroll position is preserved
+across `render()`.
+
+**Catalogue Line (`.prod`).** The same written-on-a-line form as the board, at
+one line per row: Suez One name at 25px, a dust-grey count badge pushed to the
+margin, and, when the item is already on the list, a stepper of two 32px chalk
+rule-bordered buttons with an amber value between them. Already-on-list state is
+a chalk underline, 2px, offset 4px — not a colour change.
+
+**Sheet (`.sheet`).** Slate-lift panel rising 300ms from the bottom edge over a
+`rgba(16,22,19,.72)` scrim, `max-height: 86dvh`, topped by a 3px chalk rule and
+padded for `env(safe-area-inset-bottom)`. Inside: Suez One heading at 25px, 11px
+dust labels, square 1px-ruled inputs on the board slate that take an amber border
+on focus, and a two-button action row — filled amber commit, chalk ghost cancel.
+Destructive action is a separate underlined clay-red link, never a filled button.
+
+**Status (`.status`).** A 6px square plus an 11px label in smeared chalk. The
+local, pending and synced states are all the same smeared chalk; only failure
+takes clay red. Sync state is apparatus, not a thing to look at in the aisle.
+
+**Nav.** Two bare buttons on the slate-deep shelf over a 1px chalk rule, 11px
+labels in dust grey, the live tab in chalk with a 2px chalk bar across the top of
+its button. The open count rides as a square amber badge with slate digits.
+
+**Head and Rule.** The title, the sync status and a single chalk settings button
+sit on one row; beneath them the day and the remaining count in smeared chalk
+with the number in full chalk; beneath that the 3px chalk rule across the full
+width, whose chalk fill doubles as the only progress reading in the system.
 
 ## Do's and Don'ts
 
-**Do**
+### Do:
+- **Do** keep the slate (`#22302b`) edge to edge, and let the two fixed radial
+  chalk smears be the only texture on it.
+- **Do** spend amber (`#e8b93f`) on exactly four things: a quantity, something
+  pressable, an aisle name, and the strike on a wiped line.
+- **Do** draw every other state as a chalk mark — a rule, an underline, a 6px
+  square, a strikethrough — and never as a background or colour change.
+- **Do** set every product name in Suez One at `--t-xl` (25px); it is the
+  arm's-length size and the supermarket is the design condition.
+- **Do** keep both faces at weight 400 and reach for size, tracking and chalk
+  stop (`#f2ede1` → `#c3c9c0` → `#9aa39b`) for hierarchy instead.
+- **Do** lock rows to the 39px rule pitch and use the single 20px gutter on every
+  fixed rail, so the stack shares one edge.
+- **Do** apply any state that must animate on the board to the live node, as
+  `toggleLine()` does, and leave `created_at` as the only sort.
+- **Do** keep every graphic in code: inline SVG symbols on the 24 grid at 1.75
+  stroke, and base64 font subsets. Zero runtime network requests is the product.
+- **Do** use logical properties (`inset-inline`, `margin-inline-start`,
+  `padding-inline`) for every directional value; the board is RTL.
+- **Do** measure contrast against `#22302b` on every change rather than assuming
+  it; the dark ground under fluorescent light is the accepted, named risk.
 
-- Size anything a shopper reads mid-aisle at `--t-lg` or larger.
-- Add an aisle by adding `h` and `s` to `CATS`; let the formula pick the colour.
-- Draw a new icon into the sprite at 24/1.75 to match the set.
-- Keep quantities on `tabular-nums`.
-- Measure contrast against the real computed background. A `color-mix()` or
-  `color(srgb …)` background will defeat a naive hex-based contrast check.
-
-**Don't**
-
-- Don't use an emoji, or any Unicode glyph, as an interface icon.
-- Don't introduce a second typeface, or any font that is fetched at runtime.
-- Don't add a coloured border to signal category. The tile's own fill carries the
-  aisle; a border on top of it is the same information twice.
-- Don't wrap tiles in cards, and never nest a card in a card. Tiles live directly
-  in one `.tiles` grid under a sticky header.
-- Don't reach for a modal. The sheets that exist earn their interruption; a new
-  one almost certainly does not.
-- Don't let colour mean anything beyond action, checked, sync, waiting, failed.
-- Don't switch the body back to `min-height: 100dvh`.
+### Don't:
+- **Don't** introduce a card, tile, pill or any `border-radius` above `0`. Two
+  earlier builds of this app were rejected as tiles and cards.
+- **Don't** add a `box-shadow` or a lifted surface. Separation is a tonal slate
+  step, a chalk rule, or a scrim.
+- **Don't** add a third colour. Clay red (`#e4705c`) already exists for failure
+  and destruction and is the system's one exception; it is not a licence for a
+  fourth.
+- **Don't** colour a state. If a new state needs to read, give it a mark.
+- **Don't** re-render the list to express a change on it, and don't re-sort the
+  board on `done`; both silently destroy the wipe.
+- **Don't** use emoji, an icon font, or a system display face in any interface
+  role; the sprite and the two embedded faces are the whole vocabulary.
+- **Don't** add a second font weight or a bold.
+- **Don't** fetch anything at runtime — no CDN, no webfont, no build step.
+- **Don't** shrink a product name below 25px for density; the board may scroll.
