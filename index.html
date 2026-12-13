@@ -3,305 +3,1069 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#16a34a">
+<meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="רשימת קניות">
 <title>רשימת קניות</title>
 <style>
+/* =========================================================================
+   Rubik — עברית, ספרות ולטינית, תת-קבוצה אחת משתנה (300–900), מוטמעת בקובץ.
+   מוטמעת ולא נטענת מ-Google כדי לשמור על הכלל שאין ולו בקשת רשת אחת
+   בזמן ריצה. רישיון OFL. 23KB.
+   ========================================================================= */
+@font-face {
+  font-family: "Rubik";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: block;
+  src: url(data:font/woff2;base64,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) format("woff2");
+}
+
+/* =========================================================================
+   אסימוני העיצוב
+   ========================================================================= */
+:root {
+  /* משטחים — לבן חמים ולא לבן טהור, כי המסך נקרא מתחת לפלורסנט */
+  --bg:        #f7f6f3;
+  --surface:   #ffffff;
+  --sunken:    #efede7;
+  --line:      #e4e1d9;
+  --line-soft: #efece5;
+
+  /* דיו */
+  --ink:   #17171b;
+  --ink-2: #5c5a54;
+  --ink-3: #6f6c65;
+
+  /* צבע אחד נושא פעולה, בחירה ומצב תקין */
+  --accent:      #0d7a52;
+  --accent-hi:   #0a6243;
+  --accent-ink:  #ffffff;
+  --accent-soft: #e4f1ea;
+
+  --warn: #9a5208;
+  --warn-soft: #fbf0e2;
+  --err:  #b42318;
+  --err-soft: #fdeceb;
+
+  /* סולם טיפוגרפי קבוע, יחס ~1.2. שם הפריט גדול בכוונה — נקרא בתנועה */
+  --t-xs:  0.75rem;
+  --t-sm:  0.8125rem;
+  --t-md:  0.9375rem;
+  --t-lg:  1.0625rem;
+  --t-xl:  1.25rem;
+  --t-2xl: 1.5rem;
+
+  --r-sm: 9px;
+  --r-md: 13px;
+  --r-lg: 18px;
+  --r-pill: 999px;
+
+  /* צל עם היסט וטשטוש, לא הילה */
+  --sh-1: 0 1px 2px rgba(23,23,27,.055), 0 1px 1px rgba(23,23,27,.035);
+  --sh-2: 0 4px 14px rgba(23,23,27,.075), 0 1px 3px rgba(23,23,27,.05);
+  --sh-3: 0 16px 40px rgba(23,23,27,.18), 0 3px 10px rgba(23,23,27,.08);
+
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --dur: 200ms;
+
+  --tap: 46px;
+}
+
+@media (prefers-color-scheme: dark) {
   :root {
-    --bg: #f4f6f8;
-    --card: #ffffff;
-    --text: #16181d;
-    --muted: #6b7280;
-    --line: #e5e7eb;
-    --accent: #16a34a;
-    --accent-soft: #dcfce7;
-    --accent-text: #15803d;
-    --fav: #fffbeb;
-    --fav-line: #fde68a;
-    --fav-text: #a16207;
-    --danger: #dc2626;
-    --warn: #d97706;
-    --shadow: 0 1px 2px rgba(0,0,0,.05), 0 6px 20px rgba(0,0,0,.05);
-    --radius: 14px;
+    --bg:        #141416;
+    --surface:   #1d1d20;
+    --sunken:    #0f0f11;
+    --line:      #2e2e33;
+    --line-soft: #26262a;
+    --ink:   #f4f3f0;
+    --ink-2: #a6a39c;
+    --ink-3: #8e8a83;
+    --accent:      #2fbd84;
+    --accent-hi:   #46cf98;
+    --accent-ink:  #0a2119;
+    --accent-soft: #11321f;
+    --warn: #e0a059; --warn-soft: #2e2113;
+    --err:  #f0786c; --err-soft: #2e1614;
+    --sh-1: 0 1px 2px rgba(0,0,0,.4);
+    --sh-2: 0 4px 14px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.3);
+    --sh-3: 0 16px 40px rgba(0,0,0,.6), 0 3px 10px rgba(0,0,0,.4);
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0f1115;
-      --card: #181b21;
-      --text: #e8eaed;
-      --muted: #9aa1ac;
-      --line: #2a2f38;
-      --accent: #22c55e;
-      --accent-soft: #14331f;
-      --accent-text: #4ade80;
-      --fav: #2a2211;
-      --fav-line: #57430f;
-      --fav-text: #fbbf24;
-      --danger: #f87171;
-      --warn: #fbbf24;
-      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.35);
-    }
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    background: var(--bg); color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Rubik, Arial, sans-serif;
-    font-size: 16px; line-height: 1.5;
-    overscroll-behavior-y: contain;
-  }
-  button, input, select, textarea { font: inherit; color: inherit; }
-  button { cursor: pointer; border: none; background: none; }
+}
 
-  /* ---------- header ---------- */
-  header {
-    position: sticky; top: 0; z-index: 40;
-    background: var(--card); border-bottom: 1px solid var(--line);
-    padding: calc(env(safe-area-inset-top) + 10px) 14px 10px;
-  }
-  .bar { display: flex; align-items: center; gap: 10px; max-width: 640px; margin: 0 auto; }
-  .bar h1 { font-size: 19px; font-weight: 700; margin: 0; flex: 1; }
-  .icon-btn {
-    width: 38px; height: 38px; border-radius: 10px;
-    display: grid; place-items: center; font-size: 18px; background: var(--bg);
-  }
-  .icon-btn:active { background: var(--line); }
-  .status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
-  .dot.ok { background: var(--accent); }
-  .dot.pending { background: var(--warn); }
-  .dot.err { background: var(--danger); }
+/* =========================================================================
+   בסיס ומשטחי הדפדפן — החלקים שלא ציירנו עדיין נושאים את העיצוב
+   ========================================================================= */
+*, *::before, *::after { box-sizing: border-box; }
 
-  /* ---------- composer ---------- */
-  .composer-wrap { max-width: 640px; margin: 10px auto 0; }
-  .composer { display: flex; gap: 8px; }
-  .composer textarea {
-    flex: 1; resize: none; min-height: 46px; max-height: 140px;
-    padding: 11px 13px; border-radius: 12px;
-    border: 1.5px solid var(--line); background: var(--bg); outline: none;
-  }
-  .composer textarea:focus { border-color: var(--accent); }
-  .add-btn {
-    width: 46px; border-radius: 12px; background: var(--accent);
-    color: #fff; font-size: 24px; flex: none; display: grid; place-items: center;
-  }
-  .add-btn:active { filter: brightness(.9); }
-  .suggest { display: flex; gap: 7px; overflow-x: auto; padding: 9px 0 2px; scrollbar-width: none; }
-  .suggest::-webkit-scrollbar { display: none; }
-  .suggest:empty { display: none; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: "Rubik", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: var(--t-md);
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--bg);
+  direction: rtl;
+  /* גובה קבוע ולא מינימום: כך main הוא תיבת הגלילה, וכותרת המדור
+     נדבקת לראש הרשימה במקום להיעלם מתחת לכותרת העמוד */
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--accent); color: var(--accent-ink); }
+
+input, textarea, select, button { font: inherit; color: inherit; }
+input, textarea { caret-color: var(--accent); }
+::placeholder { color: var(--ink-3); opacity: 1; }
+:root { accent-color: var(--accent); }
+
+:focus { outline: none; }
+:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+/* פס הגלילה מעוצב מהפלטה ולא נשאר ברירת מחדל של המערכת */
+* { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+::-webkit-scrollbar { width: 10px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: var(--r-pill);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--ink-3); background-clip: content-box; }
+
+/* כל מספר באפליקציה הוא ספרה טבלאית — כמויות לא קופצות כשהן משתנות */
+.num, .stepper .val, .count, .badge, .mini .v, .progress-txt {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+svg.i {
+  width: 22px; height: 22px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+svg.i.sm { width: 18px; height: 18px; stroke-width: 2; }
+svg.i.lg { width: 26px; height: 26px; }
+
+/* =========================================================================
+   כותרת
+   ========================================================================= */
+header {
+  position: sticky; top: 0; z-index: 30;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--line-soft);
+  padding-top: env(safe-area-inset-top);
+}
+
+.bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 16px 9px;
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--t-xl);
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  flex: 1;
+  min-width: 0;
+}
+
+/* מצב הסנכרון — נקודה, וטקסט רק כשיש מה לומר */
+.status {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: var(--t-xs);
+  font-weight: 500;
+  color: var(--ink-2);
+  background: var(--sunken);
+  border-radius: var(--r-pill);
+  padding: 4px 10px 4px 8px;
+  white-space: nowrap;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.status.is-ok { color: var(--accent); background: var(--accent-soft); }
+.status.is-pending { color: var(--warn); background: var(--warn-soft); }
+.status.is-err { color: var(--err); background: var(--err-soft); }
+
+.dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--ink-3);
+  flex: none;
+}
+.dot.ok { background: var(--accent); }
+.dot.pending { background: var(--warn); animation: breathe 1.6s var(--ease) infinite; }
+.dot.err { background: var(--err); }
+@keyframes breathe { 0%,100% { opacity: 1 } 50% { opacity: .3 } }
+
+.icon-btn {
+  width: var(--tap); height: var(--tap);
+  margin: -8px -8px -8px 0;
+  display: grid; place-items: center;
+  border: 0; background: none;
+  color: var(--ink-2);
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.icon-btn:hover { background: var(--sunken); color: var(--ink); }
+.icon-btn:active { transform: scale(.92); }
+
+/* התקדמות הקנייה — הסימן היחיד שצריך בסופר כדי לדעת איפה אתה */
+.progress {
+  height: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.progress > i {
+  display: block; height: 100%;
+  background: var(--accent);
+  border-radius: 0 var(--r-pill) var(--r-pill) 0;
+  transform-origin: right center;
+  transition: width 420ms var(--ease);
+}
+.progress[hidden] { display: none; }
+
+/* =========================================================================
+   שורת ההוספה
+   ========================================================================= */
+.composer-wrap { padding: 4px 16px 13px; }
+
+.composer {
+  display: flex; align-items: flex-end; gap: 4px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 4px 6px 4px 4px;
+  box-shadow: var(--sh-1);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.composer:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--sh-2), 0 0 0 3.5px var(--accent-soft);
+}
+
+.composer textarea {
+  flex: 1; min-width: 0;
+  border: 0; background: none;
+  resize: none;
+  font-size: var(--t-lg);
+  font-weight: 500;
+  line-height: 1.4;
+  padding: 10px 8px;
+  max-height: 128px;
+}
+
+.composer button {
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border: 0; border-radius: var(--r-md);
+  cursor: pointer;
+  transition: transform 140ms var(--ease), background var(--dur) var(--ease),
+              color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+.mic-btn { background: none; color: var(--ink-3); }
+.mic-btn:hover { background: var(--sunken); color: var(--ink-2); }
+.mic-btn.rec { color: var(--err); background: var(--err-soft); }
+.mic-btn.rec svg { animation: breathe 1.3s var(--ease) infinite; }
+
+.add-btn { background: var(--accent); color: var(--accent-ink); box-shadow: var(--sh-1); }
+.add-btn:hover { background: var(--accent-hi); }
+.add-btn:active { transform: scale(.9); }
+.add-btn:disabled { opacity: .35; cursor: default; box-shadow: none; }
+
+.hint {
+  margin-top: 8px;
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+  display: flex; flex-wrap: wrap; gap: 4px 8px;
+  align-items: center;
+}
+code {
+  font-family: inherit;
+  font-weight: 600;
+  font-size: var(--t-xs);
+  background: var(--sunken);
+  color: var(--ink-2);
+  padding: 2px 7px;
+  border-radius: var(--r-sm);
+}
+
+/* הצעות תוך כדי הקלדה */
+.suggest { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.suggest:empty { display: none; }
+.suggest button {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-pill);
+  padding: 6px 12px 6px 10px;
+  font-size: var(--t-sm);
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: var(--sh-1);
+  transition: border-color var(--dur) var(--ease), transform 140ms var(--ease);
+}
+.suggest button:hover { border-color: var(--accent); }
+.suggest button:active { transform: scale(.95); }
+
+/* =========================================================================
+   תוכן
+   ========================================================================= */
+main {
+  padding: 14px 16px 24px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+/* רצועת ההוספה המהירה */
+.quick-lbl {
+  display: flex; align-items: center; gap: 6px;
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: .01em;
+  color: var(--ink-3);
+  margin: 0 2px 9px;
+  text-transform: none;
+}
+.quick {
+  display: flex; gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 12px;
+  margin: 0 -16px 6px;
+  padding-inline: 16px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.quick::-webkit-scrollbar { display: none; }
+/* הקצה נמוג כדי שברור שיש עוד, במקום אריח חתוך שנראה כמו תקלה */
+.quick {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 30px), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 30px), transparent);
+}
+
+
+.qt {
+  flex: none;
+  scroll-snap-align: start;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  width: 78px;
+  padding: 10px 6px 9px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  box-shadow: var(--sh-1);
+  transition: transform 160ms var(--ease), border-color var(--dur) var(--ease),
+              background var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.qt .e { font-size: 23px; line-height: 1.1; }
+.qt .n {
+  font-size: var(--t-xs);
+  font-weight: 600;
+  color: var(--ink-2);
+  text-align: center;
+  line-height: 1.25;
+  max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.qt:hover { border-color: var(--ink-3); }
+.qt:active { transform: scale(.94); }
+.qt.in {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: none;
+}
+.qt.in .n { color: var(--accent); }
+
+/* =========================================================================
+   מדור — הכותרת נדבקת, כדי שתמיד תדע באיזה מעבר אתה עומד
+   ========================================================================= */
+.cat { margin-bottom: 14px; }
+
+/* הקיבוע נמדד מתיבת התוכן של אזור הגלילה, ולכן ריפודו העליון של main
+   היה מציץ מעל הכותרת הנדבקת. ההיסט מבטל אותו, והריפוד הפנימי מחזיר
+   את הטקסט למקומו — וגם נותן יותר אוויר מעל כותרת מאשר מתחתיה */
+.cat-head {
+  position: sticky; top: -14px; z-index: 10;
+  display: flex; align-items: center; gap: 8px;
+  padding: 18px 0 7px;
+  margin-bottom: 1px;
+  background: linear-gradient(var(--bg) 92%, color-mix(in srgb, var(--bg) 0%, transparent));
+}
+
+/* זהות המדור — צ'יפ מלא, לא פס צבע בצד */
+.chip {
+  width: 26px; height: 26px;
+  border-radius: 8px;
+  display: grid; place-items: center;
+  font-size: 14px;
+  line-height: 1;
+  flex: none;
+  color: hsl(var(--h) calc(var(--s, 45%) + 12%) 28%);
+  background: hsl(var(--h) var(--s, 45%) 92%);
+
+  box-shadow: inset 0 0 0 1px hsl(var(--h) var(--s, 45%) 82%);
+}
+@media (prefers-color-scheme: dark) {
   .chip {
-    flex: none; display: flex; align-items: center; gap: 5px;
-    background: var(--accent-soft); color: var(--accent-text);
-    border-radius: 999px; padding: 6px 13px; font-size: 14px; font-weight: 600;
-    white-space: nowrap;
+    /* גם הטקסט, לא רק הרקע: בלי זה אייקון SVG בתוך צ'יפ נעלם בחושך */
+    color: hsl(var(--h) calc(var(--s, 45%) + 10%) 74%);
+    background: hsl(var(--h) calc(var(--s, 45%) * 0.7) 19%);
+    box-shadow: inset 0 0 0 1px hsl(var(--h) calc(var(--s, 45%) * 0.6) 30%);
   }
-  .chip:active { filter: brightness(.95); }
-  .hint { font-size: 12px; color: var(--muted); margin-top: 7px; }
-  code { background: var(--bg); padding: 1px 5px; border-radius: 5px; font-size: 12px; }
+}
 
-  /* ---------- מיקרופון ---------- */
-  .mic-btn {
-    width: 46px; border-radius: 12px; flex: none;
-    background: var(--bg); border: 1.5px solid var(--line);
-    display: grid; place-items: center; font-size: 19px;
-  }
-  .mic-btn[hidden] { display: none; }
-  .mic-btn.rec { background: var(--danger); border-color: var(--danger); color: #fff; animation: pulse 1.15s infinite; }
-  @keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: .5 } }
 
-  /* ---------- רצועת הוספה מהירה ---------- */
-  .quick-lbl { font-size: 12px; color: var(--muted); margin: 2px 2px 7px; }
-  .quick {
-    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
-    margin-bottom: 14px; scrollbar-width: none; scroll-snap-type: x proximity;
-  }
-  .quick::-webkit-scrollbar { display: none; }
-  .qt {
-    flex: none; width: 76px; scroll-snap-align: start;
-    background: var(--card); border: 1.5px solid var(--line); border-radius: 13px;
-    box-shadow: var(--shadow); padding: 9px 4px 8px;
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-  }
-  .qt:active { filter: brightness(.96); }
-  .qt.in { border-color: var(--accent); background: var(--accent-soft); }
-  .qt .e { font-size: 26px; line-height: 1.05; }
-  .qt .n {
-    font-size: 11px; font-weight: 600; text-align: center; line-height: 1.25;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-    overflow: hidden; word-break: break-word;
-  }
+.cat-name {
+  font-size: var(--t-sm);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  color: var(--ink-2);
+  flex: 1; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.count.done {
+  display: grid; place-items: center;
+  width: 22px; height: 22px;
+  padding: 0;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 50%;
+  flex: none;
+}
+.count.done svg { width: 14px; height: 14px; stroke-width: 2.5; }
+.count {
+  font-size: var(--t-xs);
+  font-weight: 700;
+  color: var(--ink-2);
 
-  /* ---------- עורך סדר המדורים ---------- */
-  .ord-row {
-    display: flex; align-items: center; gap: 8px; margin-bottom: 7px;
-    padding: 7px 10px; background: var(--bg);
-    border: 1px solid var(--line); border-radius: 10px;
-  }
-  .ord-row .nm { flex: 1; font-size: 14px; font-weight: 600; }
-  .ord-row.off .nm { opacity: .4; text-decoration: line-through; }
-  .ord-row button {
-    width: 31px; height: 31px; flex: none; border-radius: 8px;
-    background: var(--card); border: 1px solid var(--line);
-    display: grid; place-items: center; font-size: 13px;
-  }
-  .ord-row button:active { background: var(--line); }
-  .ord-row button:disabled { opacity: .3; }
+  background: var(--sunken);
+  border-radius: var(--r-pill);
+  padding: 2px 9px;
+  flex: none;
+}
 
-  /* ---------- layout ---------- */
-  main { padding: 12px 14px 100px; max-width: 640px; margin: 0 auto; }
+/* =========================================================================
+   אריחי הרשימה — נקישה אחת מסמנת, בלי לכוון. כל אריח נצבע בגוון
+   המדור שלו, ולכן אפשר לזהות את המעבר בסופר במבט אחד ובלי לקרוא.
+   ========================================================================= */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+}
 
-  /* ---------- list ---------- */
-  .cat { margin-bottom: 14px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-  .cat-head {
-    display: flex; align-items: center; gap: 8px;
-    padding: 10px 14px; background: var(--accent-soft); color: var(--accent-text);
-    font-weight: 600; font-size: 14px;
-  }
-  .cat-head .count { margin-inline-start: auto; font-weight: 500; font-size: 13px; opacity: .8; }
+.tile {
+  position: relative;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 5px;
+  aspect-ratio: 1 / 1;
+  padding: 8px 5px 9px;
+  border: 0;
+  border-radius: 16px;
+  background: hsl(var(--h) var(--s, 45%) 90%);
+  color: hsl(var(--h) calc(var(--s, 45%) + 14%) 23%);
+  box-shadow: var(--sh-1);
+  cursor: pointer;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 180ms var(--ease), background 280ms var(--ease),
+              color 280ms var(--ease), box-shadow 200ms var(--ease),
+              opacity 280ms var(--ease);
+}
+.tile:active { transform: scale(.93); }
+.tile:hover { box-shadow: var(--sh-2); }
 
-  .item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--line); }
-  .item:first-of-type { border-top: none; }
-  .check {
-    width: 26px; height: 26px; border-radius: 50%; flex: none;
-    border: 2px solid var(--line); display: grid; place-items: center;
-    color: #fff; font-size: 14px; transition: background .12s, border-color .12s;
-  }
-  .item.done .check { background: var(--accent); border-color: var(--accent); }
-  .item-emoji { font-size: 22px; flex: none; }
-  .item-body { flex: 1; min-width: 0; }
-  .item-name { display: block; word-break: break-word; }
-  .item.done .item-name { text-decoration: line-through; color: var(--muted); }
-  .item-meta { font-size: 12px; color: var(--muted); }
-  .item-note {
-    display: inline-block; font-size: 12px; color: var(--fav-text);
-    background: var(--fav); border: 1px solid var(--fav-line);
-    border-radius: 6px; padding: 0 6px; margin-top: 2px;
-  }
+.tile-e {
+  font-size: 27px;
+  line-height: 1;
+  transition: filter 280ms var(--ease), opacity 280ms var(--ease);
+}
+.tile-n {
+  font-size: var(--t-xs);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.005em;
+  text-align: center;
+  max-width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 
-  .stepper {
-    display: flex; align-items: center; flex: none;
-    background: var(--bg); border: 1px solid var(--line); border-radius: 10px; height: 34px;
-  }
-  .stepper button { width: 32px; height: 100%; display: grid; place-items: center; font-size: 17px; color: var(--muted); }
-  .stepper button:active { background: var(--line); }
-  .stepper .val { min-width: 30px; text-align: center; font-weight: 700; font-size: 14px; }
-  .stepper .unit { font-size: 11px; color: var(--muted); padding-inline-end: 6px; }
+/* כמות — רק כשהיא לא 1, אחרת היא רעש */
+.tile-q {
+  position: absolute;
+  top: 5px; inset-inline-start: 5px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 3px 6px;
+  border-radius: var(--r-pill);
+  background: hsl(var(--h) calc(var(--s, 45%) + 18%) 25%);
+  color: hsl(var(--h) 45% 95%);
+  font-variant-numeric: tabular-nums;
+}
+/* נקודת הערה — סימן שיש פרט נוסף מאחורי האריח */
+.tile-note {
+  position: absolute;
+  top: 7px; inset-inline-end: 7px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .55;
+}
+/* מי הוסיף — רק כשזה מישהו אחר, אחרת זה רעש על כל אריח */
+.tile-who {
+  position: absolute;
+  bottom: 5px; inset-inline-end: 6px;
+  font-size: 9px;
+  font-weight: 800;
+  opacity: .45;
+}
 
-  .empty { text-align: center; color: var(--muted); padding: 56px 20px; }
-  .empty .big { font-size: 44px; display: block; margin-bottom: 10px; }
-  .finish-btn {
-    width: 100%; background: var(--card); border: 1px solid var(--line);
-    border-radius: 12px; padding: 13px; font-weight: 600; margin-bottom: 14px;
-    box-shadow: var(--shadow);
-  }
+/* נקנה — האריח מתרוקן מצבע ועובר לבלוק "בעגלה" */
+.tile.is-done {
+  background: var(--sunken);
+  color: var(--ink-3);
+  box-shadow: none;
+}
+.tile.is-done .tile-e { filter: grayscale(1); opacity: .38; }
+.tile.is-done .tile-n {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 2px;
+}
+.tile.is-done .tile-q { background: var(--ink-3); color: var(--bg); }
 
-  /* ---------- catalog ---------- */
-  .search-wrap { position: relative; margin-bottom: 14px; }
-  .search-wrap input {
-    width: 100%; padding: 12px 40px 12px 14px; border-radius: 12px;
-    border: 1.5px solid var(--line); background: var(--card); outline: none;
-  }
-  .search-wrap input:focus { border-color: var(--accent); }
-  .search-wrap .mag { position: absolute; inset-inline-end: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+/* הווי המאשר — נמשך פנימה רק על האריח שנגעו בו */
+.tile-check {
+  position: absolute;
+  inset-inline-start: 5px; top: 5px;
+  width: 19px; height: 19px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: grid; place-items: center;
+  box-shadow: var(--sh-1);
+}
+.tile-check svg { width: 13px; height: 13px; stroke-width: 3; }
+.tile.just-done .tile-check svg path {
+  stroke-dasharray: 22;
+  animation: draw 280ms var(--ease);
+}
+.tile.just-done { animation: pop 320ms var(--ease); }
+@keyframes pop {
+  0% { transform: scale(1) }
+  42% { transform: scale(.9) }
+  100% { transform: scale(1) }
+}
 
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; padding: 12px; }
-  @media (min-width: 480px) { .grid { grid-template-columns: repeat(4, 1fr); } }
-  .prod {
-    position: relative; border: 1.5px solid var(--line); background: var(--bg);
-    border-radius: 12px; padding: 9px 5px 7px;
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
-    min-height: 92px; transition: border-color .12s, background .12s;
+@media (prefers-color-scheme: dark) {
+  .tile {
+    background: hsl(var(--h) calc(var(--s, 45%) * 0.6) 21%);
+    color: hsl(var(--h) calc(var(--s, 45%) + 8%) 80%);
   }
-  .prod.in { border-color: var(--accent); background: var(--accent-soft); }
-  .prod .e { font-size: 26px; line-height: 1.1; }
-  .prod .n { font-size: 11.5px; text-align: center; line-height: 1.25; font-weight: 500; }
-  .prod .mini {
-    display: flex; align-items: center; margin-top: auto;
-    background: var(--card); border: 1px solid var(--line); border-radius: 8px; height: 26px;
+  .tile-q {
+    background: hsl(var(--h) calc(var(--s, 45%) + 10%) 72%);
+    color: hsl(var(--h) 40% 12%);
   }
-  .prod .mini button { width: 26px; height: 100%; display: grid; place-items: center; font-size: 15px; color: var(--accent-text); }
-  .prod .mini .v { min-width: 20px; text-align: center; font-size: 12px; font-weight: 700; }
-  .prod .badge {
-    position: absolute; top: 4px; inset-inline-start: 4px;
-    font-size: 10px; background: var(--card); border: 1px solid var(--line);
-    border-radius: 5px; padding: 0 4px; color: var(--muted);
-  }
-  .fav .cat-head { background: var(--fav); color: var(--fav-text); }
-  .fav { border: 1px solid var(--fav-line); }
+  .tile.is-done { background: var(--sunken); color: var(--ink-3); }
+}
 
-  /* ---------- bottom nav ---------- */
-  nav {
-    position: fixed; inset-inline: 0; bottom: 0; z-index: 45;
-    background: var(--card); border-top: 1px solid var(--line);
-    display: flex; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-  }
-  nav button {
-    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
-    padding: 7px 4px; border-radius: 11px; color: var(--muted); font-size: 11.5px; font-weight: 600;
-  }
-  nav button.on { color: var(--accent-text); background: var(--accent-soft); }
-  nav .ico { font-size: 20px; line-height: 1; position: relative; }
-  nav .badge {
-    position: absolute; top: -5px; inset-inline-start: -9px;
-    background: var(--danger); color: #fff; font-size: 10px; font-weight: 700;
-    min-width: 17px; height: 17px; border-radius: 999px;
-    display: grid; place-items: center; padding: 0 3px;
-  }
+/* בלוק "בעגלה" — מה שכבר נלקח יורד לתחתית ומתכווץ */
+.cart-block { margin-top: 6px; opacity: .92; }
 
-  /* ---------- modal ---------- */
-  .overlay { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
-  .overlay[hidden] { display: none; }
-  .sheet {
-    background: var(--card); width: 100%; max-width: 520px;
-    border-radius: 18px 18px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
-    max-height: 88vh; overflow-y: auto;
-  }
-  @media (min-width: 560px) { .overlay { align-items: center; } .sheet { border-radius: 18px; } }
-  .sheet h2 { margin: 0 0 14px; font-size: 17px; }
-  .field { margin-bottom: 13px; }
-  .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
-  .field input, .field select {
-    width: 100%; padding: 10px 12px; border-radius: 10px;
-    border: 1.5px solid var(--line); background: var(--bg); outline: none;
-  }
-  .field input:focus, .field select:focus { border-color: var(--accent); }
-  .row { display: flex; gap: 9px; }
-  .row > * { flex: 1; }
-  .sheet-actions { display: flex; gap: 9px; margin-top: 16px; }
-  .btn { padding: 11px 16px; border-radius: 11px; font-weight: 600; font-size: 14px; background: var(--accent); color: #fff; text-align: center; flex: 1; }
-  .btn.ghost { background: var(--bg); color: var(--text); border: 1px solid var(--line); }
-  .btn.danger { background: var(--danger); }
-  .link-danger { color: var(--danger); font-size: 14px; font-weight: 600; }
-  details { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 6px; }
-  summary { cursor: pointer; font-size: 14px; font-weight: 600; }
-  .note { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin: 10px 0; }
 
-  /* ---------- toast ---------- */
-  .toast {
-    position: fixed; inset-inline: 14px; bottom: calc(84px + env(safe-area-inset-bottom));
-    z-index: 80; background: #1f2937; color: #fff;
-    border-radius: 12px; padding: 12px 15px; box-shadow: var(--shadow);
-    display: flex; align-items: center; gap: 12px; font-size: 14px;
-    max-width: 480px; margin: 0 auto;
+/* =========================================================================
+   סיום קנייה — הדבר הרועש ביותר על המסך, אבל רק כשיש מה לסיים
+   ========================================================================= */
+.finish-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 15px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: var(--t-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: var(--sh-2);
+  transition: transform 160ms var(--ease), background var(--dur) var(--ease);
+}
+.finish-btn.is-new { animation: rise 320ms var(--ease); }
+
+/* המדף: הפעולה הראשית לא גוללת החוצה — ביד אחת בסופר היא תמיד במקום */
+.finish-dock {
+  padding: 10px 16px 0;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+}
+.finish-dock[hidden] { display: none; }
+
+.finish-btn:hover { background: var(--accent-hi); }
+.finish-btn:active { transform: scale(.985); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+
+/* =========================================================================
+   קטלוג
+   ========================================================================= */
+.search-wrap { position: relative; margin-bottom: 18px; }
+.search-wrap input {
+  width: 100%;
+  padding: 12px 42px 12px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: var(--t-lg);
+  font-weight: 500;
+  box-shadow: var(--sh-1);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.search-wrap input:focus {
+  border-color: var(--accent);
+  box-shadow: var(--sh-1), 0 0 0 3.5px var(--accent-soft);
+}
+.search-wrap input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.mag {
+  position: absolute; right: 13px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.prod {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 12px 7px 10px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  box-shadow: var(--sh-1);
+  transition: transform 160ms var(--ease), border-color var(--dur) var(--ease),
+              background var(--dur) var(--ease);
+}
+.prod .e { font-size: 26px; line-height: 1.1; }
+.prod .n {
+  font-size: var(--t-xs);
+  font-weight: 600;
+  color: var(--ink-2);
+  text-align: center;
+  line-height: 1.25;
+}
+.prod:hover { border-color: var(--ink-3); }
+.prod:active { transform: scale(.95); }
+.prod.in { background: var(--accent-soft); border-color: var(--accent); box-shadow: none; }
+.prod.in .n { color: var(--accent); }
+
+.prod .badge {
+  position: absolute; top: -6px; right: -6px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--r-pill);
+  box-shadow: var(--sh-1);
+}
+
+.mini {
+  display: flex; align-items: center; gap: 2px;
+  margin-top: 2px;
+}
+.mini button {
+  width: 26px; height: 26px;
+  display: grid; place-items: center;
+  border: 0;
+  background: var(--surface);
+  color: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: var(--sh-1);
+  transition: transform 140ms var(--ease);
+}
+.mini button:active { transform: scale(.85); }
+.mini .v {
+  min-width: 18px; text-align: center;
+  font-size: var(--t-sm);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* =========================================================================
+   מצב ריק — מלמד את הממשק במקום להודיע שאין כלום
+   ========================================================================= */
+.empty {
+  text-align: center;
+  padding: 44px 24px 52px;
+  color: var(--ink-2);
+  font-size: var(--t-md);
+  line-height: 1.6;
+}
+.empty .big {
+  display: grid; place-items: center;
+  width: 60px; height: 60px;
+  margin: 0 auto 16px;
+  border-radius: var(--r-lg);
+  background: var(--sunken);
+  color: var(--ink-3);
+}
+.empty .big svg { width: 28px; height: 28px; }
+.empty strong {
+  display: block;
+  font-size: var(--t-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 7px;
+}
+
+/* =========================================================================
+   ניווט תחתון
+   ========================================================================= */
+nav {
+  display: flex;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-top: 1px solid var(--line-soft);
+  padding-bottom: env(safe-area-inset-bottom);
+  position: sticky; bottom: 0; z-index: 30;
+}
+nav button {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 9px 4px 8px;
+  border: 0; background: none;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  transition: color var(--dur) var(--ease);
+}
+nav button .ico { position: relative; display: block; }
+nav button.on { color: var(--accent); }
+nav button:active .ico { transform: scale(.9); }
+nav button .ico { transition: transform 160ms var(--ease); }
+
+nav .badge {
+  position: absolute; top: -5px; left: -9px;
+  min-width: 17px; height: 17px;
+  padding: 0 4px;
+  display: grid; place-items: center;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: var(--r-pill);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+/* =========================================================================
+   חלוניות
+   ========================================================================= */
+.overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(23,23,27,.45);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: flex; align-items: flex-end; justify-content: center;
+  animation: fade 180ms var(--ease);
+}
+@keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+.overlay[hidden] { display: none; }
+
+.sheet {
+  width: 100%; max-width: 480px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  padding: 10px 20px calc(22px + env(safe-area-inset-bottom));
+  box-shadow: var(--sh-3);
+  animation: slideup 280ms var(--ease);
+}
+@keyframes slideup { from { transform: translateY(14px); opacity: .6 } to { transform: none; opacity: 1 } }
+/* הידית — מרמזת שאפשר לסגור, כמו בכל גיליון מובייל */
+.sheet::before {
+  content: "";
+  display: block;
+  width: 36px; height: 4px;
+  margin: 0 auto 14px;
+  border-radius: var(--r-pill);
+  background: var(--line);
+}
+@media (min-width: 560px) {
+  .overlay { align-items: center; padding: 20px; }
+  .sheet { border-radius: var(--r-lg); }
+}
+
+.sheet h2 {
+  margin: 0 0 16px;
+  font-size: var(--t-xl);
+  font-weight: 700;
+  letter-spacing: -0.022em;
+}
+
+.field { margin-bottom: 14px; flex: 1; min-width: 0; }
+.field label {
+  display: block;
+  font-size: var(--t-xs);
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+.field input, .field select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  font-size: var(--t-md);
+  font-weight: 500;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.field input:focus, .field select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3.5px var(--accent-soft);
+}
+.field input[readonly] { color: var(--ink-2); background: var(--sunken); }
+.row { display: flex; gap: 11px; }
+
+.note {
+  font-size: var(--t-sm);
+  line-height: 1.55;
+  color: var(--ink-2);
+  margin: 10px 0 14px;
+}
+.note:empty { display: none; }
+.note.is-ok { color: var(--accent); font-weight: 600; }
+.note.is-err { color: var(--err); font-weight: 600; }
+
+.sheet-actions { display: flex; gap: 10px; margin-top: 18px; }
+.btn {
+  flex: 1;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 13px 16px;
+  border: 1.5px solid transparent;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: var(--t-md);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), transform 140ms var(--ease),
+              border-color var(--dur) var(--ease);
+}
+.btn:hover { background: var(--accent-hi); }
+.btn:active { transform: scale(.975); }
+.btn.ghost {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.btn.ghost:hover { background: var(--sunken); border-color: var(--ink-3); }
+.btn:disabled { opacity: .45; cursor: default; }
+
+.link-danger {
+  border: 0; background: none;
+  color: var(--err);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  transition: background var(--dur) var(--ease);
+}
+.link-danger:hover { background: var(--err-soft); }
+
+details { margin-bottom: 6px; }
+summary {
+  cursor: pointer;
+  font-size: var(--t-md);
+  font-weight: 700;
+  padding: 11px 2px;
+  list-style: none;
+  display: flex; align-items: center; gap: 7px;
+  border-top: 1px solid var(--line-soft);
+}
+summary::-webkit-details-marker { display: none; }
+summary::after {
+  content: "";
+  width: 7px; height: 7px;
+  border-right: 2px solid var(--ink-3);
+  border-bottom: 2px solid var(--ink-3);
+  transform: rotate(45deg);
+  margin-inline-start: auto;
+  transition: transform var(--dur) var(--ease);
+}
+details[open] summary::after { transform: rotate(-135deg); }
+
+/* עורך סדר המדורים */
+.ord-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 4px;
+}
+.ord-row + .ord-row { box-shadow: inset 0 1px 0 var(--line-soft); }
+.ord-row .nm {
+  flex: 1; min-width: 0;
+  font-size: var(--t-md);
+  font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ord-row.off .nm { color: var(--ink-3); text-decoration: line-through; }
+.ord-row.off .chip { filter: grayscale(1); opacity: .5; }
+.ord-row button {
+  width: 34px; height: 34px;
+  display: grid; place-items: center;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: border-color 160ms var(--ease), color 160ms var(--ease),
+              background 160ms var(--ease), transform 140ms var(--ease);
+}
+.ord-row button:hover:not(:disabled) { border-color: var(--ink-3); color: var(--ink); }
+.ord-row button:active:not(:disabled) { transform: scale(.9); }
+.ord-row button:disabled { opacity: .3; cursor: default; }
+.ord-row button.on { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+/* =========================================================================
+   הודעה חולפת
+   ========================================================================= */
+.toast {
+  position: fixed;
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  display: flex; align-items: center; gap: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  padding: 11px 17px;
+  border-radius: var(--r-pill);
+  box-shadow: var(--sh-3);
+  animation: toastin 300ms var(--ease);
+  max-width: calc(100vw - 32px);
+}
+.toast[hidden] { display: none; }
+@keyframes toastin {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px) }
+  to { opacity: 1; transform: translateX(-50%) }
+}
+
+/* מעל רוחב טלפון התוכן מתרכז — רשימה שנמתחת על 1400px היא רשימה
+   שאי אפשר לסרוק בעין אחת */
+@media (min-width: 620px) {
+  .bar, .composer-wrap, .progress, main, nav {
+    padding-inline: max(16px, calc((100% - 608px) / 2));
   }
-  .toast[hidden] { display: none; }
+  .bar { padding-block: 13px 10px; }
+  main { padding-block: 18px 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 </style>
 </head>
 <body>
 
+<!-- ערכת אייקונים מצוירת: רשת 24, קו 1.75, קצוות מעוגלים. במקום אמוג'י
+     בתפקיד אייקון. האמוג'י נשאר רק על מוצרים — שם הוא תוכן, לא ממשק. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2.4"/><circle cx="15" cy="12" r="2.4"/><circle cx="7" cy="18" r="2.4"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15.5V6.5A2.5 2.5 0 0 1 7.5 4H16"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M18 13l-6 6-6-6"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m4 4 16 16"/><path d="M9.9 5.9A9.8 9.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17.4 17.4 0 0 1-3.3 4.1"/><path d="M6.6 7.9A17.6 17.6 0 0 0 2.5 12S6 18.5 12 18.5c1.3 0 2.5-.3 3.6-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="m3.6 6.4 1.5 1.5 2.5-2.6M3.6 12.4l1.5 1.5 2.5-2.6M3.6 18.4l1.5 1.5 2.5-2.6M12 6.6h8.5M12 12.6h8.5M12 18.6h8.5"/></symbol>
+<symbol id="i-add-grid" viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="7.2" height="7.2" rx="2.1"/><rect x="13.4" y="3.4" width="7.2" height="7.2" rx="2.1"/><rect x="3.4" y="13.4" width="7.2" height="7.2" rx="2.1"/><path d="M17 13.9v6.2M13.9 17h6.2"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9.5" cy="20" r="1.5"/><circle cx="17.5" cy="20" r="1.5"/><path d="M2.5 3.5h2.3l2.5 11.3a1.7 1.7 0 0 0 1.7 1.3h8.5a1.7 1.7 0 0 0 1.7-1.3L21 7.6H6.1"/></symbol>
+<symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.4 8.6-2.1 4.7-4.7 2.1 2.1-4.7 4.7-2.1Z"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.2 2.5 4.6 13.7h6.1l-1 7.8 8.7-11.2h-6.1l.9-7.8Z"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.4 5.9.9-4.2 4.1 1 5.9-5.3-2.8-5.3 2.8 1-5.9-4.2-4.1 5.9-.9L12 3.6Z"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20.4h4.2L20.1 8.6a2.3 2.3 0 1 0-3.2-3.3L5 17.1v3.3Z"/><path d="m15.6 6.6 3.2 3.2"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c0-3.7 3.1-5.6 7-5.6s7 1.9 7 5.6"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6.5M14 11v6.5"/><path d="m6.2 7 .9 12.6a1.7 1.7 0 0 0 1.7 1.6h6.4a1.7 1.7 0 0 0 1.7-1.6L17.8 7"/><path d="M9.5 7V4.9c0-.8.6-1.4 1.4-1.4h2.2c.8 0 1.4.6 1.4 1.4V7"/></symbol>
+</defs></svg>
+
 <header>
   <div class="bar">
     <h1 id="title">רשימת קניות</h1>
-    <div class="status"><span class="dot" id="dot"></span><span id="statusText">מקומי</span></div>
-    <button class="icon-btn" id="btnSettings" aria-label="הגדרות">⚙️</button>
+    <div class="status" id="status">
+      <span class="dot" id="dot"></span><span id="statusText">מקומי</span>
+    </div>
+    <button class="icon-btn" id="btnSettings" aria-label="הגדרות">
+      <svg class="i"><use href="#i-settings"/></svg>
+    </button>
   </div>
+
+  <div class="progress" id="progress" hidden><i id="progressBar" style="width:0"></i></div>
 
   <div class="composer-wrap" id="composerWrap">
     <div class="composer">
-      <textarea id="input" rows="1" placeholder="מה צריך לקנות? למשל: חלב, 2 לחמים ובננות" enterkeyhint="done"></textarea>
-      <button class="mic-btn" id="btnMic" aria-label="הוספה בדיבור" hidden>🎤</button>
-      <button class="add-btn" id="btnAdd" aria-label="הוסף">+</button>
+      <textarea id="input" rows="1" placeholder="מה צריך לקנות?" enterkeyhint="done"></textarea>
+      <button class="mic-btn" id="btnMic" aria-label="הוספה בדיבור" hidden>
+        <svg class="i"><use href="#i-mic"/></svg>
+      </button>
+      <button class="add-btn" id="btnAdd" aria-label="הוספה לרשימה">
+        <svg class="i"><use href="#i-plus"/></svg>
+      </button>
     </div>
     <div class="suggest" id="suggest"></div>
     <div class="hint">כמה פריטים בבת אחת · כמויות: <code>2 לחם</code> · הסרה: <code>-חלב</code></div>
@@ -310,20 +1074,24 @@
 
 <main id="view"></main>
 
+<div class="finish-dock" id="finishDock" hidden>
+  <button class="finish-btn" id="btnFinish"></button>
+</div>
+
 <nav>
   <button id="tabList" class="on">
-    <span class="ico">📋<span class="badge" id="navBadge" hidden></span></span>
+    <span class="ico"><svg class="i"><use href="#i-list"/></svg><span class="badge num" id="navBadge" hidden></span></span>
     <span>הרשימה שלי</span>
   </button>
   <button id="tabCatalog">
-    <span class="ico">➕</span>
+    <span class="ico"><svg class="i"><use href="#i-add-grid"/></svg></span>
     <span>הוספת מוצרים</span>
   </button>
 </nav>
 
 <div class="toast" id="toast" hidden><span id="toastText"></span></div>
 
-<!-- item sheet -->
+<!-- עריכת פריט -->
 <div class="overlay" id="editOverlay" hidden>
   <div class="sheet">
     <h2 id="editTitle">עריכת פריט</h2>
@@ -354,13 +1122,16 @@
       <button class="btn ghost" id="editCancel">ביטול</button>
       <button class="btn" id="editSave">שמירה</button>
     </div>
-    <div style="text-align:center;margin-top:14px">
-      <button class="link-danger" id="editDelete">מחיקת הפריט</button>
+    <div style="text-align:center;margin-top:12px">
+      <button class="link-danger" id="editDelete">
+        <svg class="i sm" style="display:inline-block;vertical-align:-4px"><use href="#i-trash"/></svg>
+        מחיקת הפריט
+      </button>
     </div>
   </div>
 </div>
 
-<!-- finish shopping confirm -->
+<!-- אישור סיום קנייה -->
 <div class="overlay" id="finishOverlay" hidden>
   <div class="sheet">
     <h2>לסיים את הקנייה?</h2>
@@ -372,7 +1143,7 @@
   </div>
 </div>
 
-<!-- settings sheet -->
+<!-- הגדרות -->
 <div class="overlay" id="setOverlay" hidden>
   <div class="sheet">
     <h2>הגדרות</h2>
@@ -380,24 +1151,30 @@
       <label for="setName">איך קוראים לך? (מוצג ליד פריטים שהוספת)</label>
       <input id="setName" type="text" autocomplete="off" placeholder="ליאור">
     </div>
-    <button class="btn ghost" id="btnOrder" style="width:100%;margin-bottom:14px">🧭 סדר המדורים בסופר שלי</button>
+    <button class="btn ghost" id="btnOrder" style="width:100%;margin-bottom:14px">
+      <svg class="i"><use href="#i-compass"/></svg>
+      סדר המדורים בסופר שלי
+    </button>
     <details id="syncDetails">
       <summary>הרשימה המשפחתית</summary>
       <div class="note">
         הרשימה מסתנכרנת לבד — אין מה להגדיר. כדי לצרף בן משפחה שלחו לו את לינק
         ההצטרפות; הוא לא צריך חשבון, התקנה ולא שום פרט טכני.
       </div>
-      <button class="btn ghost" id="btnShare" style="width:100%">📋 העתקת לינק הצטרפות</button>
+      <button class="btn ghost" id="btnShare" style="width:100%">
+        <svg class="i"><use href="#i-copy"/></svg>
+        העתקת לינק הצטרפות
+      </button>
       <input id="shareLink" type="text" readonly dir="ltr" hidden
-             style="width:100%;margin-top:9px;padding:9px 11px;border-radius:9px;
-                    border:1.5px solid var(--line);background:var(--bg);font-size:12px">
+             style="width:100%;margin-top:9px;padding:10px 12px;border-radius:var(--r-sm);
+                    border:1.5px solid var(--line);background:var(--sunken);font-size:12px">
       <div class="field" style="margin-top:13px">
         <label for="setList">קוד הרשימה</label>
         <input id="setList" type="text" readonly dir="ltr">
       </div>
       <button class="btn ghost" id="btnTest" style="width:100%">בדיקת חיבור</button>
       <div class="note" id="testResult"></div>
-      <div style="text-align:center;margin-top:14px">
+      <div style="text-align:center;margin-top:12px">
         <button class="link-danger" id="btnNewList">התחלת רשימה חדשה ונפרדת</button>
       </div>
     </details>
@@ -408,7 +1185,7 @@
   </div>
 </div>
 
-<!-- aisle order — נטען אחרי ההגדרות כדי שייפתח מעליהן -->
+<!-- סדר המדורים — נטען אחרי ההגדרות כדי שייפתח מעליהן -->
 <div class="overlay" id="ordOverlay" hidden>
   <div class="sheet">
     <h2>סדר המדורים בסופר</h2>
@@ -435,19 +1212,20 @@ const FINALS = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
    1. מדורי הסופר — לפי סדר המסלול הטבעי בחנות
    ========================================================================= */
 const CATS = [
-  { id: "produce", name: "פירות וירקות",      icon: "🥬" },
-  { id: "bakery",  name: "מאפייה ולחמים",      icon: "🥖" },
-  { id: "dairy",   name: "מוצרי חלב וביצים",   icon: "🥛" },
-  { id: "meat",    name: "בשר, עוף ודגים",     icon: "🍗" },
-  { id: "frozen",  name: "קפואים",             icon: "🧊" },
-  { id: "pantry",  name: "שימורים ובישול",     icon: "🥫" },
-  { id: "dry",     name: "יבשים, פסטה ודגנים", icon: "🍝" },
-  { id: "snacks",  name: "חטיפים וממתקים",     icon: "🍫" },
-  { id: "drinks",  name: "משקאות",             icon: "🥤" },
-  { id: "clean",   name: "ניקיון וחד-פעמי",    icon: "🧻" },
-  { id: "care",    name: "טיפוח ופארם",        icon: "🧴" },
-  { id: "other",   name: "אחר",                icon: "🛒" }
+  { id: "produce", name: "פירות וירקות",      icon: "🥬", h: 95,  s: 45 },
+  { id: "bakery",  name: "מאפייה ולחמים",      icon: "🥖", h: 32,  s: 60 },
+  { id: "dairy",   name: "מוצרי חלב וביצים",   icon: "🥛", h: 205, s: 50 },
+  { id: "meat",    name: "בשר, עוף ודגים",     icon: "🍗", h: 350, s: 50 },
+  { id: "frozen",  name: "קפואים",             icon: "🧊", h: 190, s: 50 },
+  { id: "pantry",  name: "שימורים ובישול",     icon: "🥫", h: 20,  s: 55 },
+  { id: "dry",     name: "יבשים, פסטה ודגנים", icon: "🍝", h: 45,  s: 55 },
+  { id: "snacks",  name: "חטיפים וממתקים",     icon: "🍫", h: 285, s: 40 },
+  { id: "drinks",  name: "משקאות",             icon: "🥤", h: 225, s: 45 },
+  { id: "clean",   name: "ניקיון וחד-פעמי",    icon: "🧻", h: 170, s: 40 },
+  { id: "care",    name: "טיפוח ופארם",        icon: "🧴", h: 320, s: 40 },
+  { id: "other",   name: "אחר",                icon: "🛒", h: 220, s: 10 }
 ];
+
 const CAT_BY_ID = Object.fromEntries(CATS.map(c => [c.id, c]));
 
 /* קטלוג המוצרים הנפוצים — הבסיס ללשונית "הוספת מוצרים" */
@@ -1142,10 +1920,14 @@ function setSyncState(s) {
   state.syncState = s;
   const dot = document.getElementById("dot");
   const txt = document.getElementById("statusText");
+  const wrap = document.getElementById("status");
   dot.className = "dot" + (s === "ok" ? " ok" : s === "pending" ? " pending" : s === "err" ? " err" : "");
+  wrap.className = "status" + (s === "ok" ? " is-ok" : s === "pending" ? " is-pending"
+                             : s === "err" ? " is-err" : "");
   txt.textContent = s === "ok" ? "מסונכרן" : s === "pending" ? "ממתין לרשת"
                   : s === "err" ? "שגיאת חיבור" : "מקומי";
 }
+
 
 /* קצב משתנה: צפוף כשיש תנועה, איטי כשהכול שקט — כך סבב סרק עולה קריאה אחת
    כל 20 שניות במקום כל 4, ולא מתקרבים למכסה החינמית. */
@@ -1173,13 +1955,32 @@ function esc(s) {
 }
 const openCount = () => state.items.filter(i => !i.done).length;
 
+/* אייקון מתוך ערכת ה-SVG שבראש הגוף */
+const ico = (id, cls) => '<svg class="i' + (cls ? " " + cls : "") +
+  '" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
+
+/* צ'יפ זהות המדור — צבע נגזר מנוסחה אחת לכל שנים-עשר המדורים, ולכן
+   הניגודיות זהה בכולם במקום שתים-עשרה בחירות ידניות */
+const chip = c => '<span class="chip" style="--h:' + (c.h || 220) +
+  ';--s:' + (c.s == null ? 45 : c.s) + '%">' + c.icon + "</span>";
+
+/* הערה ומי הוסיף יושבים על שורה אחת — שורת פריט בת שלוש שורות
+   היא שורה שצריך לעצור כדי לקרוא */
+function subLine(it) {
+  const bits = [];
+  if (it.note) bits.push('<span class="bit is-note">' + ico("pencil", "sm") + esc(it.note) + "</span>");
+  if (it.added_by) bits.push('<span class="bit">' + ico("user", "sm") + esc(it.added_by) + "</span>");
+  return bits.length ? '<span class="item-sub">' + bits.join("") + "</span>" : "";
+}
+
 function stepperHtml(it) {
   return '<div class="stepper">' +
-    '<button data-act="minus" aria-label="פחות">−</button>' +
-    '<span class="val">' + it.qty + "</span>" +
+    '<button data-act="minus" aria-label="פחות">' + ico("minus", "sm") + "</button>" +
+    '<span class="val num">' + it.qty + "</span>" +
     (it.unit ? '<span class="unit">' + esc(it.unit) + "</span>" : "") +
-    '<button data-act="plus" aria-label="עוד">+</button></div>';
+    '<button data-act="plus" aria-label="עוד">' + ico("plus", "sm") + "</button></div>";
 }
+
 
 /* =========================================================================
    6b. רצועת הוספה מהירה — נקישה אחת, בלי הקלדה ובלי להחליף לשונית
@@ -1212,8 +2013,8 @@ function quickHtml() {
   const picks = quickPicks(12);
   if (!picks.length) return "";
   const learned = state.stats.length > 0;
-  let h = '<div class="quick-lbl">' +
-          (learned ? "⚡ מה שאתם קונים הרבה — נקישה להוספה" : "⚡ הוספה מהירה") +
+  let h = '<div class="quick-lbl">' + ico("bolt", "sm") +
+          (learned ? "מה שאתם קונים הרבה — נקישה להוספה" : "הוספה מהירה") +
           "</div><div class=\"quick\">";
   for (const p of picks) {
     const inList = state.items.find(i => !i.done && dedupeKey(i.name) === dedupeKey(p.name));
@@ -1226,76 +2027,97 @@ function quickHtml() {
   return h + "</div>";
 }
 
+
 function renderList() {
   const quick = quickHtml();
   if (!state.items.length) {
-    return quick + '<div class="empty"><span class="big">🛒</span>הרשימה ריקה.<br>' +
-           'נקישה על מוצר למעלה, או כתיבה בשורה העליונה.</div>';
+    return quick + '<div class="empty"><span class="big">' + ico("cart") + "</span>" +
+           "<strong>הרשימה ריקה</strong>" +
+           "נקישה על מוצר למעלה, או כתיבה בשורה העליונה.</div>";
   }
+
   const groups = new Map();
+  const bought = [];
   for (const it of state.items) {
+    if (it.done) { bought.push(it); continue; }
     const cat = CAT_BY_ID[it.category] ? it.category : "other";
     if (!groups.has(cat)) groups.set(cat, []);
     groups.get(cat).push(it);
   }
 
   let html = quick;
-  const doneCount = state.items.filter(i => i.done).length;
-  if (doneCount) {
-    html += '<button class="finish-btn" id="btnFinish">✅ סיימתי קנייה · ' + doneCount + " בעגלה</button>";
-  }
-
   for (const cat of catOrder()) {
     const items = groups.get(cat.id);
     if (!items || !items.length) continue;
-    items.sort((a, b) => (a.done === b.done)
-      ? String(a.created_at).localeCompare(String(b.created_at))
-      : (a.done ? 1 : -1));
+    items.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+    html += '<section class="cat"><div class="cat-head">' + chip(cat) +
+            '<span class="cat-name">' + esc(cat.name) + "</span>" +
+            '<span class="count num">' + items.length + "</span></div>" +
+            '<div class="tiles">' + items.map(it => tileHtml(it, cat)).join("") +
+            "</div></section>";
+  }
 
-    const open = items.filter(i => !i.done).length;
-    html += '<section class="cat"><div class="cat-head"><span>' + cat.icon + "</span><span>" +
-            esc(cat.name) + '</span><span class="count">' + open + "/" + items.length + "</span></div>";
-
-    for (const it of items) {
-      html += '<div class="item' + (it.done ? " done" : "") + '" data-id="' + esc(it.id) + '">' +
-        '<button class="check" data-act="toggle" aria-label="סמן">' + (it.done ? "✓" : "") + "</button>" +
-        '<span class="item-emoji">' + esc(it.emoji || cat.icon) + "</span>" +
-        '<div class="item-body" data-act="edit">' +
-          '<span class="item-name">' + esc(it.name) + "</span>" +
-          (it.note ? '<span class="item-note">📝 ' + esc(it.note) + "</span>" : "") +
-          (it.added_by ? '<span class="item-meta"> ' + esc(it.added_by) + "</span>" : "") +
-        "</div>" + stepperHtml(it) + "</div>";
-    }
-    html += "</section>";
+  /* מה שכבר בעגלה יורד לתחתית — הרשימה שלמעלה היא תמיד "מה עוד חסר" */
+  if (bought.length) {
+    html += '<section class="cat cart-block"><div class="cat-head">' +
+            '<span class="chip" style="--h:150;--s:10%">' + ico("cart", "sm") + "</span>" +
+            '<span class="cat-name">בעגלה</span>' +
+            '<span class="count num">' + bought.length + "</span></div>" +
+            '<div class="tiles">' +
+            bought.map(it => tileHtml(it, CAT_BY_ID[it.category] || CAT_BY_ID.other)).join("") +
+            "</div></section>";
   }
   return html;
 }
 
+/* אריח אחד. כל השטח שלו הוא יעד הנקישה — אין לאן לפספס. */
+function tileHtml(it, cat) {
+  const qty = (it.qty > 1 || it.unit) ? (it.qty + (it.unit ? " " + it.unit : "")) : "";
+  return '<button class="tile' + (it.done ? " is-done" : "") + '" data-id="' + esc(it.id) +
+    '" style="--h:' + (cat.h || 220) + ";--s:" + (cat.s == null ? 45 : cat.s) + '%"' +
+    ' aria-pressed="' + (it.done ? "true" : "false") +
+    '" aria-label="' + esc(it.name) + (qty ? ", " + esc(qty) : "") + '">' +
+    (it.done
+      ? '<span class="tile-check">' + ico("check", "sm") + "</span>"
+      : (qty ? '<span class="tile-q">' + esc(qty) + "</span>" : "")) +
+    (it.note ? '<span class="tile-note"></span>' : "") +
+    '<span class="tile-e">' + esc(it.emoji || cat.icon) + "</span>" +
+    '<span class="tile-n">' + esc(it.name) + "</span>" +
+    (it.added_by && it.added_by !== state.cfg.name ? '<span class="tile-who">' + esc(it.added_by.trim().charAt(0)) + "</span>" : "") +
+    "</button>";
+}
+
+
+
 function prodCard(name, emoji, cat, badge) {
   const inList = state.items.find(i => !i.done && dedupeKey(i.name) === dedupeKey(name));
-  let h = '<div class="prod' + (inList ? " in" : "") + '" data-name="' + esc(name) +
+  let h = '<div class="prod' + (inList ? " in" : "") + '" data-act="addprod" data-name="' + esc(name) +
           '" data-cat="' + esc(cat) + '" data-emoji="' + esc(emoji) + '"' +
           (inList ? ' data-id="' + esc(inList.id) + '"' : "") + ">";
-  if (badge) h += '<span class="badge">' + esc(badge) + "</span>";
-  h += '<span class="e" data-act="addprod">' + esc(emoji) + "</span>" +
-       '<span class="n" data-act="addprod">' + esc(name) + "</span>";
+  if (badge) h += '<span class="badge num">' + esc(badge) + "</span>";
+  h += '<span class="e">' + esc(emoji) + "</span>" +
+       '<span class="n">' + esc(name) + "</span>";
   if (inList) {
-    h += '<div class="mini"><button data-act="minus">−</button>' +
-         '<span class="v">' + inList.qty + "</span>" +
-         '<button data-act="plus">+</button></div>';
+    h += '<div class="mini"><button data-act="minus" aria-label="פחות">' + ico("minus", "sm") + "</button>" +
+         '<span class="v num">' + inList.qty + "</span>" +
+         '<button data-act="plus" aria-label="עוד">' + ico("plus", "sm") + "</button></div>";
   }
   return h + "</div>";
 }
 
+
 function renderCatalog() {
   const q = normalize(state.search);
   let html = '<div class="search-wrap"><input id="search" type="search" placeholder="חיפוש מוצר…" ' +
-             'value="' + esc(state.search) + '" autocomplete="off"><span class="mag">🔍</span></div>';
+             'value="' + esc(state.search) + '" autocomplete="off"><span class="mag">' +
+             ico("search") + "</span></div>";
 
   // הנפוצים ביותר — נבנה מהיסטוריית הקניות
   const favs = state.stats.slice().sort((a, b) => b.count - a.count).slice(0, 9);
   if (favs.length && !q) {
-    html += '<section class="cat fav"><div class="cat-head"><span>⭐</span><span>הנפוצים ביותר</span>' +
+    html += '<section class="cat fav"><div class="cat-head">' +
+            '<span class="chip" style="--h:45;--s:60%">' + ico("star", "sm") + "</span>" +
+            '<span class="cat-name">הנפוצים ביותר</span>' +
             '<span class="count">לפי מה שקניתם</span></div><div class="grid">';
     for (const f of favs) {
       html += prodCard(f.name, f.emoji || emojiFor(f.name, f.category), f.category, "×" + f.count);
@@ -1311,19 +2133,22 @@ function renderCatalog() {
     const filtered = q ? list.filter(([n]) => normalize(n).includes(q)) : list;
     if (!filtered.length) continue;
     shown += filtered.length;
-    html += '<section class="cat"><div class="cat-head"><span>' + cat.icon + "</span><span>" +
-            esc(cat.name) + "</span></div><div class=\"grid\">";
+    html += '<section class="cat"><div class="cat-head">' + chip(cat) +
+            '<span class="cat-name">' + esc(cat.name) + "</span></div><div class=\"grid\">";
     for (const [n, e] of filtered) html += prodCard(n, e, cat.id, "");
     html += "</div></section>";
   }
 
   if (q && !shown) {
-    html += '<div class="empty"><span class="big">🔍</span>לא נמצא "' + esc(state.search) + '" בקטלוג.<br>' +
-            '<button class="btn" id="addCustom" style="margin-top:14px;display:inline-block;flex:none">' +
-            'הוסיפו בכל זאת</button></div>';
+    html += '<div class="empty"><span class="big">' + ico("search") + "</span>" +
+            '<strong>"' + esc(state.search) + '" לא בקטלוג</strong>' +
+            "אפשר להוסיף אותו בכל זאת — הוא ישובץ למדור לפי השם." +
+            '<div style="margin-top:16px"><button class="btn" id="addCustom" ' +
+            'style="display:inline-flex;flex:none">' + ico("plus") + "הוסיפו בכל זאת</button></div></div>";
   }
   return html;
 }
+
 
 function render() {
   // שומרים את מצב הגלילה של רצועת ההוספה המהירה — אחרת נקישה על אריח
@@ -1339,9 +2164,41 @@ function render() {
     if (nextQuick) nextQuick.scrollLeft = quickScroll;
   }
 
+  updateChrome();
+}
+
+/* כל מה שמחוץ לרשימה. נקרא גם בלי בנייה מחדש, כדי שהסימון יוכל
+   להישאר על האלמנט הקיים והמעברים באמת ירוצו. */
+function updateChrome() {
   document.getElementById("composerWrap").style.display = state.tab === "list" ? "" : "none";
   document.getElementById("title").textContent =
     state.tab === "list" ? "רשימת קניות" : "הוספת מוצרים";
+
+  const total = state.items.length;
+  const done = state.items.filter(i => i.done).length;
+
+  /* פס ההתקדמות — הסימן היחיד שצריך בסופר כדי לדעת כמה נשאר */
+  const prog = document.getElementById("progress");
+  if (state.tab === "list" && total > 0) {
+    prog.hidden = false;
+    document.getElementById("progressBar").style.width = (done / total * 100) + "%";
+  } else {
+    prog.hidden = true;
+  }
+
+  /* הפעולה הראשית, על מדף קבוע מעל הניווט */
+  const dock = document.getElementById("finishDock");
+  const wasHidden = dock.hidden;
+  const show = state.tab === "list" && done > 0;
+  dock.hidden = !show;
+  if (show) {
+    document.getElementById("btnFinish").innerHTML =
+      ico("check") + 'סיימתי קנייה · <span class="num">' + done + "</span> בעגלה";
+    if (wasHidden) {
+      const b = document.getElementById("btnFinish");
+      b.classList.remove("is-new"); void b.offsetWidth; b.classList.add("is-new");
+    }
+  }
 
   const badge = document.getElementById("navBadge");
   const n = openCount();
@@ -1351,6 +2208,62 @@ function render() {
   document.getElementById("tabList").classList.toggle("on", state.tab === "list");
   document.getElementById("tabCatalog").classList.toggle("on", state.tab === "catalog");
 }
+
+/* סימון במקום: המחלקה מתחלפת על האלמנט הקיים, המעברים רצים,
+   ורק אחר כך הרשימה מסתדרת מחדש — עם החלקה, לא בקפיצה. */
+let sortTimer = null;
+function toggleTile(el) {
+  const id = el.dataset.id;
+  const it = state.items.find(x => x.id === id);
+  if (!it) return;
+  const now = !it.done;
+  applyPatch(id, { done: now });
+
+  el.classList.toggle("is-done", now);
+  el.setAttribute("aria-pressed", String(now));
+  el.classList.remove("just-done"); void el.offsetWidth; el.classList.add("just-done");
+
+  const q = el.querySelector(".tile-q"), c = el.querySelector(".tile-check");
+  if (now) {
+    if (q) q.remove();
+    if (!c) el.insertAdjacentHTML("afterbegin", '<span class="tile-check">' + ico("check", "sm") + "</span>");
+  } else if (c) {
+    c.remove();
+    const txt = (it.qty > 1 || it.unit) ? (it.qty + (it.unit ? " " + it.unit : "")) : "";
+    if (txt) el.insertAdjacentHTML("afterbegin", '<span class="tile-q">' + esc(txt) + "</span>");
+  }
+  try { if (navigator.vibrate) navigator.vibrate(now ? 12 : [6, 40, 6]); } catch (_) {}
+  updateChrome();
+
+  clearTimeout(sortTimer);
+  sortTimer = setTimeout(() => { flipRender(); sync(); }, 360);
+}
+
+/* בנייה מחדש שבה האריחים מחליקים למקומם החדש במקום לקפוץ */
+function flipRender() {
+  const before = new Map();
+  for (const t of document.querySelectorAll(".tile")) {
+    const r = t.getBoundingClientRect();
+    before.set(t.dataset.id, [r.left, r.top]);
+  }
+  render();
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (const t of document.querySelectorAll(".tile")) {
+    const was = before.get(t.dataset.id);
+    if (!was) continue;
+    const r = t.getBoundingClientRect();
+    const dx = was[0] - r.left, dy = was[1] - r.top;
+    if (!dx && !dy) continue;
+    t.style.transition = "none";
+    t.style.transform = "translate(" + dx + "px," + dy + "px)";
+    requestAnimationFrame(() => {
+      t.style.transition = "transform 340ms var(--ease)";
+      t.style.transform = "";
+    });
+  }
+}
+
+
 
 /* ---------- אינטראקציה ברשימה ובקטלוג ---------- */
 document.getElementById("view").addEventListener("click", e => {
@@ -1362,16 +2275,15 @@ document.getElementById("view").addEventListener("click", e => {
     return;
   }
 
+  /* אריח: כל שטחו מסמן. לחיצה ארוכה כבר פתחה את הפרטים, אז מתעלמים. */
+  const tile = e.target.closest(".tile");
+  if (tile) {
+    if (pressFired) { pressFired = false; return; }
+    return toggleTile(tile);
+  }
+
   const act = e.target.closest("[data-act]");
 
-  const row = e.target.closest(".item");
-  if (row && act) {
-    const id = row.dataset.id;
-    if (act.dataset.act === "toggle") return toggleItem(id);
-    if (act.dataset.act === "plus") return changeQty(id, 1);
-    if (act.dataset.act === "minus") return changeQty(id, -1);
-    if (act.dataset.act === "edit") return openEdit(id);
-  }
 
   const prod = e.target.closest(".prod");
   if (prod && act) {
@@ -1388,15 +2300,38 @@ document.getElementById("view").addEventListener("click", e => {
     return;
   }
 
-  if (e.target.id === "btnFinish") return openFinish();
-  if (e.target.id === "addCustom") {
+  if (e.target.closest("#addCustom")) {
     addOne(state.search.trim(), null, null, 1);
     state.search = "";
     render(); sync();
   }
 });
 
+/* הפעולה הראשית חיה על מדף משלה מחוץ לרשימה */
+document.getElementById("btnFinish").addEventListener("click", openFinish);
+
+/* לחיצה ארוכה על אריח פותחת את פרטי הפריט (כמות, הערה, מדור) */
+let pressTimer = null, pressFired = false;
+{
+  const v = document.getElementById("view");
+  v.addEventListener("pointerdown", e => {
+    const t = e.target.closest(".tile");
+    if (!t) return;
+    pressFired = false;
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => {
+      pressFired = true;
+      try { if (navigator.vibrate) navigator.vibrate(18); } catch (_) {}
+      openEdit(t.dataset.id);
+    }, 480);
+  });
+  for (const ev of ["pointerup", "pointercancel", "pointerleave", "scroll"]) {
+    v.addEventListener(ev, () => clearTimeout(pressTimer), true);
+  }
+}
+
 document.getElementById("view").addEventListener("input", e => {
+
   if (e.target.id !== "search") return;
   state.search = e.target.value;
   const pos = e.target.selectionStart;
@@ -1406,8 +2341,9 @@ document.getElementById("view").addEventListener("input", e => {
 });
 
 /* ---------- ניווט ---------- */
-document.getElementById("tabList").onclick = () => { state.tab = "list"; render(); scrollTo(0, 0); };
-document.getElementById("tabCatalog").onclick = () => { state.tab = "catalog"; render(); scrollTo(0, 0); };
+const toTop = () => document.getElementById("view").scrollTo(0, 0);
+document.getElementById("tabList").onclick = () => { state.tab = "list"; render(); toTop(); };
+document.getElementById("tabCatalog").onclick = () => { state.tab = "catalog"; render(); toTop(); };
 
 /* =========================================================================
    7. הצעות תוך כדי הקלדה
@@ -1590,14 +2526,16 @@ setOverlay.onclick = e => { if (e.target === setOverlay) setOverlay.hidden = tru
    האבטחה חוסמים כתיבה, ואז "החיבור עובד" הוא שקר. */
 document.getElementById("btnTest").onclick = async () => {
   const out = document.getElementById("testResult");
-  if (!isSynced()) { out.textContent = "אין עדיין קוד רשימה."; return; }
-  out.textContent = "בודק...";
+  const say = (text, kind) => { out.textContent = text; out.className = "note" + (kind ? " is-" + kind : ""); };
+  if (!isSynced()) { say("אין עדיין קוד רשימה."); return; }
+  say("בודק...");
   try {
     await fbCommit([revBump()]);
     const doc = await fbFetch(listPath());
-    out.textContent = doc ? "✅ קריאה וכתיבה עובדות." : "❌ הכתיבה עברה אבל הקריאה חזרה ריקה.";
+    say(doc ? "קריאה וכתיבה עובדות." : "הכתיבה עברה אבל הקריאה חזרה ריקה.",
+        doc ? "ok" : "err");
   } catch (err) {
-    out.textContent = "❌ " + err.message;
+    say(err.message, "err");
   }
 };
 
@@ -1632,13 +2570,17 @@ function renderOrder() {
   const cats = catOrder();
   document.getElementById("ordList").innerHTML = cats.map((c, i) =>
     '<div class="ord-row' + (hidden.has(c.id) ? " off" : "") + '" data-id="' + c.id + '">' +
-      "<span>" + c.icon + "</span>" +
+      chip(c) +
       '<span class="nm">' + esc(c.name) + "</span>" +
-      '<button data-o="up"' + (i === 0 ? " disabled" : "") + ' aria-label="העלה">▲</button>' +
-      '<button data-o="down"' + (i === cats.length - 1 ? " disabled" : "") + ' aria-label="הורד">▼</button>' +
-      '<button data-o="toggle" aria-label="הצג או הסתר">' + (hidden.has(c.id) ? "🚫" : "👁️") + "</button>" +
+      '<button data-o="up"' + (i === 0 ? " disabled" : "") + ' aria-label="העלה">' +
+        ico("up", "sm") + "</button>" +
+      '<button data-o="down"' + (i === cats.length - 1 ? " disabled" : "") + ' aria-label="הורד">' +
+        ico("down", "sm") + "</button>" +
+      '<button data-o="toggle"' + (hidden.has(c.id) ? "" : ' class="on"') +
+        ' aria-label="הצג או הסתר">' + ico(hidden.has(c.id) ? "eye-off" : "eye", "sm") + "</button>" +
     "</div>").join("");
 }
+
 
 document.getElementById("ordList").addEventListener("click", e => {
   const btn = e.target.closest("[data-o]");
@@ -1698,7 +2640,7 @@ input.addEventListener("keydown", e => {
 });
 input.addEventListener("input", () => {
   input.style.height = "auto";
-  input.style.height = Math.min(input.scrollHeight, 140) + "px";
+  input.style.height = Math.min(input.scrollHeight, 128) + "px";
   updateSuggestions();
 });
 
@@ -1712,7 +2654,9 @@ if (SpeechRec) {
   micBtn.hidden = false;
   let recog = null, listening = false;
 
-  const stopUi = () => { listening = false; micBtn.classList.remove("rec"); micBtn.textContent = "🎤"; };
+  /* רק מחלקה — הכפתור מכיל SVG, ו-textContent היה מוחק אותו */
+  const stopUi = () => { listening = false; micBtn.classList.remove("rec");
+    micBtn.setAttribute("aria-label", "הוספה בדיבור"); };
 
   micBtn.onclick = () => {
     if (listening) { try { recog.stop(); } catch {} return; }
@@ -1722,7 +2666,8 @@ if (SpeechRec) {
     recog.continuous = false;
     recog.maxAlternatives = 1;
 
-    recog.onstart = () => { listening = true; micBtn.classList.add("rec"); micBtn.textContent = "⏹"; };
+    recog.onstart = () => { listening = true; micBtn.classList.add("rec");
+      micBtn.setAttribute("aria-label", "מקליט — נקישה לעצירה"); };
     recog.onend = stopUi;
     recog.onerror = ev => {
       stopUi();
@@ -1785,7 +2730,7 @@ render();
 startPolling();
 sync(true);
 if (joined) {
-  toast("מחוברים לרשימה המשפחתית ✅");
+  toast("מחוברים לרשימה המשפחתית");
   // מי שהצטרף דרך לינק עדיין צריך לומר מי הוא
   if (!state.cfg.name) setTimeout(() => document.getElementById("btnSettings").click(), 900);
 }
