@@ -1566,6 +1566,8 @@ function prodCard(name, emoji, cat, badge) {
   const inList = state.items.find(i => !i.done && dedupeKey(i.name) === dedupeKey(name));
   let h = '<div class="prod' + (inList ? " in" : "") + '" data-act="addprod" data-name="' + esc(name) +
           '" data-cat="' + esc(cat) + '" data-emoji="' + esc(emoji) + '"' +
+          ' role="button" tabindex="0" aria-label="' + esc(name) +
+          (inList ? ', כבר ברשימה' : ', הוספה לרשימה') + '"' +
           (inList ? ' data-id="' + esc(inList.id) + '"' : "") + ">";
   if (badge) h += '<span class="badge num">' + esc(badge) + "</span>";
   h +=        '<span class="n">' + esc(name) + "</span>";
@@ -1732,6 +1734,17 @@ document.getElementById("quickStrip").addEventListener("click", e => {
   addOne(quick.dataset.name, quick.dataset.cat, quick.dataset.emoji, 1);
   render(); sync();
   toast(quick.dataset.name + " נוסף");
+});
+
+document.getElementById("view").addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+  const target = e.target.closest('.ln, .prod');
+  if (!target || e.target.closest("button")) return;
+  e.preventDefault();
+  if (target.classList.contains("ln")) return toggleLine(target);
+  addOne(target.dataset.name, target.dataset.cat, target.dataset.emoji, 1);
+  render(); sync();
+  toast(target.dataset.name + " נוסף");
 });
 
 document.getElementById("view").addEventListener("click", e => {
