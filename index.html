@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1b2621">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -70,6 +70,10 @@ body {
   overflow: hidden;
   display: grid;
   grid-template-rows: auto 1fr auto auto auto;
+  /* עמודה ברירת מחדל ברשת לא נעשית צרה מהילד הרחב ביותר שלה. שורת ההוספה המהירה
+     לא נשברת, אז בלי minmax(0,…) היא מותחת את כל העמוד ל-642px והטלפון מקטין
+     הכול כדי להכניס — זה "האפליקציה על חצי מסך". */
+  grid-template-columns: minmax(0, 1fr);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }
@@ -257,7 +261,7 @@ main {
 .qt.in { color: var(--chalk); border-bottom-color: var(--chalk); }
 
 /* ---- המחבר, נעוץ לתחתית ---- */
-.composer-wrap { padding: 9px var(--gut) 4px; }
+.composer-wrap { padding: 9px var(--gut) 4px; min-width: 0; }
 .composer {
   display: flex; align-items: flex-end; gap: 10px;
   border: 2px dashed var(--rule);
@@ -1735,6 +1739,11 @@ document.getElementById("quickStrip").addEventListener("click", e => {
   render(); sync();
   toast(quick.dataset.name + " נוסף");
 });
+
+/* בקשת המשתמש: בלי זום בצביטה. אנדרואיד מכבד את user-scalable=no; ספארי באייפון
+   מתעלם ממנו מאז iOS 10, אז שם חוסמים את מחוות הצביטה עצמה. */
+for (const ev of ["gesturestart", "gesturechange"])
+  document.addEventListener(ev, e => e.preventDefault(), { passive: false });
 
 document.getElementById("view").addEventListener("keydown", e => {
   if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
