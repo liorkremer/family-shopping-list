@@ -1075,6 +1075,63 @@ function parseMessage(raw) {
   return results;
 }
 
+
+/* דיבור מגיע בלי פסיקים: "מלפפון עגבניה חסה". הפונקציה מחלקת רצף מילים למוצרים
+   ומחזירה אותו עם פסיקים — לתוך תיבת הכתיבה, כך שהחלוקה גלויה ואפשר לתקן לפני "+".
+   כללים:
+   - ביטוי מוכר ארוך ככל האפשר, עד 3 מילים ("גבינה צהובה", "עגבניות שרי").
+   - מספר (ויחידה אחריו) נדבק למוצר שאחריו ("3 קג עגבניות").
+   - מילה לא מוכרת היא תואר של המוצר שלפניה ("לחם מלא").
+   - טעם נדבק למוצר יחיד מסוג שיש לו טעם ("יוגורט תות", "שוקולד חלב").
+   - אם המילה הראשונה לא מוכרת — לא נוגעים בכלום. */
+const KNOWN_PHRASES = new Set(KEYWORDS.map(k => k.kw));
+const FLAVOURED = new Set(["שוקולד","יוגורט","גלידה","עוגיות","עוגה","מעדן","חטיף","משקה",
+  "מיץ","ופל","רוטב","ממרח","שמן","קמח","אבקת","רסק","מרק","פודינג","דני"].map(normalize));
+const isNumWord = w => /^\d+(?:\.\d+)?$/.test(w) || NUM_WORDS[w] !== undefined;
+/* ריבוי מקופל ליחיד באותו כלל של emojiFor: "עגבניות"→"עגבניה", "חסות"→"חסה" */
+const knownPhrase = ws => {
+  const n = normalize(ws.join(" "));
+  if (KNOWN_PHRASES.has(n)) return true;
+  for (const [suf, rep] of PLURAL_STEMS)
+    if (n.length > suf.length + 1 && n.endsWith(suf) && KNOWN_PHRASES.has(n.slice(0, -suf.length) + rep)) return true;
+  return false;
+};
+
+function segmentSpoken(text) {
+  if (/[\n,;،+]/.test(text)) return text;               // כבר מופרד
+  const words = stripFiller(text).split(/\s+/).filter(Boolean)
+    .map(w => (w.length > 2 && w[0] === "ו" && !knownPhrase([w]) && knownPhrase([w.slice(1)])) ? w.slice(1) : w);
+  if (words.length < 2) return text;
+
+  const spans = [];
+  let i = 0;
+  while (i < words.length) {
+    let j = i;
+    if (isNumWord(words[j]) && j + 1 < words.length) {
+      j++;
+      if (unitOf(words[j]) !== undefined && j + 1 < words.length) j++;
+    }
+    let len = 0;
+    for (let L = Math.min(3, words.length - j); L >= 1; L--) {
+      if (knownPhrase(words.slice(j, j + L))) { len = L; break; }
+    }
+    if (len === 0) {
+      if (!spans.length) return text;                       // פותח במשהו לא מוכר — לא מנחשים
+      spans[spans.length - 1].words.push(...words.slice(i, j + 1));
+      i = j + 1;
+      continue;
+    }
+    const prev = spans[spans.length - 1];
+    if (prev && j === i && prev.words.length === 1 && FLAVOURED.has(normalize(prev.words[0]))) {
+      prev.words.push(...words.slice(j, j + len));          // "יוגורט תות" הוא מוצר אחד
+    } else {
+      spans.push({ words: words.slice(i, j + len) });
+    }
+    i = j + len;
+  }
+  return spans.length < 2 ? text : spans.map(sp => sp.words.join(" ")).join(", ");
+}
+
 /* =========================================================================
    4. פעולות
    ========================================================================= */
@@ -2173,7 +2230,7 @@ if (SpeechRec) {
       for (let i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
       txt = txt.trim();
       if (!txt) return;
-      input.value = txt;
+      input.value = segmentSpoken(txt);
       input.dispatchEvent(new Event("input"));
     };
 
