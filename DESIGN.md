@@ -1,18 +1,18 @@
 ---
 name: רשימת קניות משפחתית
-description: Hebrew RTL family shopping list drawn as a market chalk board — slate ground, chalk marks, one amber.
+description: Hebrew RTL family shopping list built on the market chalk board's structure, worn in the exercise-book palette — white paper, navy ink, one red.
 colors:
-  slate: "#22302b"
-  slate-deep: "#1b2621"
-  slate-lift: "#2a3932"
-  chalk: "#f2ede1"
-  chalk-2: "#c3c9c0"
-  chalk-3: "#9aa39b"
-  amber: "#e8b93f"
-  amber-deep: "#c99a22"
-  rule: "rgba(242, 237, 225, 0.20)"
-  rule-soft: "rgba(242, 237, 225, 0.10)"
-  err: "#e4705c"
+  slate: "#fbfaf6"
+  slate-deep: "#eef0f3"
+  slate-lift: "#ffffff"
+  chalk: "#1b2a4a"
+  chalk-2: "#3e4d6b"
+  chalk-3: "#5b6782"
+  amber: "#c0392b"
+  amber-deep: "#a02d21"
+  rule: "rgba(27, 42, 74, 0.22)"
+  rule-soft: "rgba(27, 42, 74, 0.11)"
+  err: "#a02d21"
 typography:
   board-title:
     fontFamily: "Suez One, Alef, serif"
@@ -150,6 +150,34 @@ components:
 ---
 
 # Design System: רשימת קניות משפחתית
+
+## Palette change, 2026-12-14: the exercise book
+
+**Read this first; it overrides every colour value quoted below.** The structure,
+type, rules, dust layer, strokes, folding foot and wipe described in this file are
+unchanged. The palette is not. Talia found the slate board too dark, which is the
+named risk of the chalk direction (a dark ground under supermarket fluorescent
+light) showing up in use. Three light palettes from the same structure were
+rendered on one list and measured; Lior chose the exercise book.
+
+- **Token names stayed, values changed.** `--slate` is now the paper ground
+  `#fbfaf6`, `--slate-deep` the nav shelf `#eef0f3`, `--slate-lift` the sheet
+  `#ffffff`. `--chalk` is navy ink `#1b2a4a`, `--chalk-2` `#3e4d6b`, `--chalk-3`
+  `#5b6782`. `--amber` is the notebook red `#c0392b` and keeps the Amber Law
+  unchanged in meaning: a quantity, something pressable, an aisle name, the strike.
+- **Every alpha colour derives from `--ink`** (an RGB triplet, `27, 42, 74`):
+  rules, dust, wipe flash, finish frame. No colour literal remains in the CSS.
+- **Paper has no smears.** `--smear-1/2` are transparent; the dust layer carries
+  only a navy fibre grain at 30%. The tooth and worn masks are alpha-only and
+  unchanged.
+- **Browser chrome follows the tokens.** `color-scheme: light`, theme-color
+  `#eef0f3`, iOS status bar `default` (the old `black-translucent` would have put
+  a white clock on white paper), and the manifest and icon read the live tokens.
+- **Measured:** every visible text on the board, open foot, settings sheet and
+  catalogue (270 nodes) passes 4.5:1, or 3:1 for 25px names and wiped lines. Ink on
+  paper 13.6:1, quiet grey 5.4:1, red quantity 5.2:1.
+- **The chalk board is kept dormant** as `:root[data-theme="chalk"]`, reachable
+  with `?theme=chalk`, and was verified identical to the shipped chalk build.
 
 ## Overview
 
