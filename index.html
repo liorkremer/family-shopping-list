@@ -431,7 +431,6 @@ nav button.on:after {
   margin-right: auto;
 }
 .mini { display: flex; align-items: center; gap: 2px; margin-right: auto; flex: none; }
-.badge ~ .mini { margin-right: 10px; }   /* מונה ופקדים יחד: המונה לוקח את המרווח, הפקדים צמודים אליו */
 .mini button {
   width: 32px; height: 32px; border: 1px solid var(--rule); background: none;
   color: var(--amber); display: grid; place-items: center; cursor: pointer;
@@ -1701,7 +1700,7 @@ function renderCatalog() {
             '<span class="cat-name">הנפוצים ביותר</span><i></i>' +
             '<span class="count">לפי מה שקניתם</span></div><div class="grid">';
     for (const f of favs) {
-      html += prodCard(f.name, f.emoji || emojiFor(f.name, f.category), f.category, "×" + f.count);
+      html += prodCard(f.name, f.emoji || emojiFor(f.name, f.category), f.category, "");   // בלי מונה: הסדר כבר אומר מה נפוץ
     }
     html += "</div></section>";
   }
