@@ -431,6 +431,7 @@ nav button.on:after {
   margin-right: auto;
 }
 .mini { display: flex; align-items: center; gap: 2px; margin-right: auto; flex: none; }
+.badge ~ .mini { margin-right: 10px; }   /* מונה ופקדים יחד: המונה לוקח את המרווח, הפקדים צמודים אליו */
 .mini button {
   width: 32px; height: 32px; border: 1px solid var(--rule); background: none;
   color: var(--amber); display: grid; place-items: center; cursor: pointer;
@@ -1675,8 +1676,9 @@ function prodCard(name, emoji, cat, badge) {
           ' role="button" tabindex="0" aria-label="' + esc(name) +
           (inList ? ', כבר ברשימה' : ', הוספה לרשימה') + '"' +
           (inList ? ' data-id="' + esc(inList.id) + '"' : "") + ">";
-  if (badge) h += '<span class="badge num">' + esc(badge) + "</span>";
+  // השם קודם: בכיוון ימין-לשמאל הוא נצמד לימין, והמונה נדחף לשמאל כמו עמודת הכמויות בלוח
   h +=        '<span class="n">' + esc(name) + "</span>";
+  if (badge) h += '<span class="badge num">' + esc(badge) + "</span>";
   if (inList) {
     h += '<div class="mini"><button data-act="minus" aria-label="פחות">' + ico("minus", "sm") + "</button>" +
          '<span class="v num">' + inList.qty + "</span>" +
