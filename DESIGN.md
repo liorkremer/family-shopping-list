@@ -168,8 +168,9 @@ each at a single weight, carry everything: Suez One writes the things you read a
 arm's length and Alef sets all the apparatus, because chalk has one weight. State
 is drawn, never recoloured: a rule, an underline, a dot, a strikethrough. Depth is
 a two-stop tonal step (`#22302b` board, `#1b2621` nav shelf, `#2a3932` sheet) and
-two broad radial smears of 5–7.5% chalk fixed to the viewport, standing in for old
-dust with no image and no network request.
+a layer of chalk dust that lies over everything, writing included: fine grain plus
+two broad radial smears of 3.8–5.2% chalk, drawn in code with no image and no
+network request.
 
 Two constraints outrank taste, and both were measured on the shipped file rather
 than assumed. The board is read one-handed in a supermarket under fluorescent
@@ -303,7 +304,19 @@ to `flex: 1 1 100%`, so the catalogue is a single column of lines at every width
 
 Aisle headers are `position: sticky; top: 0` with a
 `linear-gradient(var(--slate) 86%, transparent)` backing, so the aisle you are
-standing in stays named while its products scroll under it.
+standing in stays named while its products scroll under it. The backing is flat
+slate, and it does not show as a box only because the dust layer lies over it
+too (see The Dust Over the Writing).
+
+**The Foot Folds.** With anything on the board, the foot is one row: the dashed
+composer box, mic and plus. The quick strip and the hint open when the composer
+is touched or focused (`.composer-wrap.open`) and whenever the board is empty
+(`.roomy`), and close on blur. A press on a button inside the foot is
+`preventDefault`-ed on pointerdown/mousedown while the field has focus, so a
+strip tap never closes the keyboard mid-entry. After an add, focus returns to
+the field only if it was there before, so a spoken add never raises the keyboard.
+Measured at 412×830 with the finish shelf showing, the board holds 64% of the
+height (it held 46% before the fold).
 
 ## Elevation & Depth
 
@@ -317,9 +330,16 @@ ruled chalk line (`1px`/`2px`/`3px` of `--rule` or `--rule-soft`), or a scrim
 (`rgba(16,22,19,.72)` behind a sheet). The only blur in the system is the 1.6px
 `filter: blur()` on the dust animation, which is chalk behaviour, not elevation.
 
-The board's own texture is two fixed radial smears of chalk at 7.5% and 5%
-opacity, `background-attachment: fixed`, so the dust belongs to the board and not
-to the scroll.
+**The Dust Over the Writing.** The board's texture is one fixed layer,
+`body::after` at `z-index: 80` (under sheets at 90 and the toast at 95),
+`pointer-events: none`, carrying `--grain` (a 180px feTurbulence tile, mean
+alpha 0.02, 95th percentile 0.10) and two radial smears at 5.2% and 3.8%. It sits
+**over** the writing, as real dust does, and that is load-bearing: because the
+sticky aisle header and the ground under it receive the same dust, the header no
+longer paints a flat rectangle over a smudged board. The smear strength is capped
+by contrast, not taste: at the peak of the strongest smear the quietest small
+text (dust grey, placeholder) measures 4.62:1 and red chalk 4.58:1; at 7.5% they
+fell to 4.41. Raise the smears and that measurement must be rerun.
 
 ## Shapes
 
@@ -330,12 +350,13 @@ a pill, nothing is a circle except inside an icon's own 24-grid drawing.
 Form language is drawn, not contained:
 - **The ruled line.** A `1px solid rgba(242,237,225,0.10)` bottom border under
   each product line; the last line in an aisle drops it.
-- **The half-erased rule.** The aisle header's filler is a 2px
-  `repeating-linear-gradient` of chalk segments and gaps (26/7/37/6px), which is
-  what a rule looks like after a sleeve has been over it.
-- **The dashed chalk box.** `2px dashed rgba(242,237,225,0.20)` is the shape of
-  every container that holds input or a command: the composer, the finish control,
-  the search field. A dashed box is chalk drawn around something, not a card.
+- **The chalk stroke.** The aisle header's filler, the heavy rule under the title
+  and the finish control's frame are solid chalk masked by `--tooth` (a 220px
+  low-frequency noise tile, mean coverage 0.75), so they read as one stroke with
+  a broken edge, not as dashes.
+- **The dashed chalk box.** `2px dashed rgba(242,237,225,0.20)` means one thing
+  only: write here. The composer and the catalogue search field. Nothing that is
+  pressed rather than written in is ever dashed.
 - **The chalk square.** 6px solid squares, never dots, mark a note and an unseen
   change; the status indicator is the same square at `currentColor`.
 
@@ -350,8 +371,14 @@ line: the Suez One name at 25px, then, pushed to the far margin, an optional not
 square, an optional attribution initial in dust grey, and the amber quantity.
 Baseline-aligned, `min-height: 39px`, the full width of the line is the tap
 target, `role="button"` with `aria-pressed`. Wiped state (`.is-done`) takes the
-name to dust grey with a 2px amber `line-through` and dims the quantity and
-attribution to dust. The wipe itself (`.just-done`) is a 420ms chalk flash to 17%
+name to dust grey, rubs it with `--worn` (a fine noise mask, mean coverage 0.84,
+5th percentile 0.60, so no letter is ever removed whole), and strikes it with a
+2px amber line **drawn as a background at .54em on a 1.1em repeat**, not
+`text-decoration`: Suez One places `line-through` at the Latin x-height middle,
+which is the roof of a Hebrew letter, so the strike covered the roof and פ read as
+ב. The drawn strike crosses the middle of the Hebrew letter body on every wrapped
+line. Wiped names measure 3.55:1 at the worst smear (25px, large-text floor 3.0).
+Quantity and attribution dim to dust. The wipe itself (`.just-done`) is a 420ms chalk flash to 17%
 white behind the line plus a 1.6px blur pulse on the name, both easing on
 `cubic-bezier(.16,1,.3,1)`, and it fires on the live element in place.
 
@@ -365,7 +392,7 @@ the signature move. Any future state that must animate on the board is applied
 the same way, to the live node.
 
 **Aisle Header (`.cat-head`).** Sticky at the top of the scroller: an amber Suez
-One aisle name at 13px, then the half-erased repeating rule filling the width,
+One aisle name at 13px, then the chalk stroke filling the width,
 then the open count in smeared chalk pushed to the far end. Baseline-aligned, no
 background of its own beyond the slate fade that lets products pass under it.
 
@@ -378,7 +405,8 @@ dust-grey suggestion chips (`1px` chalk rule, square, hover brightens text and
 border) and an 11px hint whose code samples are marked with a chalk underline
 instead of a monospace face.
 
-**Finish Control (`.finish-btn`).** Full-width dashed chalk box, Suez One at 19px,
+**Finish Control (`.finish-btn`).** Full-width box drawn in a chalk stroke (a
+`::before` frame masked by `--tooth`, so the label is not masked), Suez One at 19px,
 with the in-cart count in amber; hover lifts the border to dust grey, active
 scales to `.987`, and it enters with a 320ms 9px rise the first time it appears.
 It sits on a fixed shelf above the nav and is hidden until something is wiped.
@@ -418,8 +446,10 @@ width, whose chalk fill doubles as the only progress reading in the system.
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep the slate (`#22302b`) edge to edge, and let the two fixed radial
-  chalk smears be the only texture on it.
+- **Do** keep the slate (`#22302b`) edge to edge, and keep the one dust layer
+  (grain plus two smears) over the writing as the only texture on it.
+- **Do** keep dashes for "write here" alone; draw every other line and frame as a
+  chalk stroke.
 - **Do** spend amber (`#e8b93f`) on exactly four things: a quantity, something
   pressable, an aisle name, and the strike on a wiped line.
 - **Do** draw every other state as a chalk mark — a rule, an underline, a 6px

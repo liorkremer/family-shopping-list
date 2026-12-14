@@ -48,6 +48,10 @@
   --t-2xl: 1.8125rem;
 
   --ease: cubic-bezier(.16, 1, .3, 1);
+  /* שלושה מרקמים, מצוירים בקוד: אבק, שן של משיכת גיר, ומילה שנמחקה חלקית */
+  --grain: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'180'%20height%3D'180'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'.8'%20numOctaves%3D'2'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%20.95%200%200%200%200%20.93%200%200%200%200%20.88%200%200%200%201.7%20-.92'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23n)'%20opacity%3D'.38'%2F%3E%3C%2Fsvg%3E");
+  --tooth: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'220'%20height%3D'220'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'.09'%20numOctaves%3D'3'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%20.95%200%200%200%200%20.93%200%200%200%200%20.88%200%200%200%202.4%20-.42'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23n)'%2F%3E%3C%2Fsvg%3E");
+  --worn: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'160'%20height%3D'160'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'.42'%20numOctaves%3D'2'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%20.95%200%200%200%200%20.93%200%200%200%200%20.88%200%200%200%201.3%20.2'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23n)'%2F%3E%3C%2Fsvg%3E");
   --dur: 200ms;
 }
 
@@ -61,11 +65,6 @@ body {
   line-height: 1.4;
   color: var(--chalk);
   background: var(--slate);
-  /* אבק גיר ישן: שתי מריחות רחבות, בלי תמונה ובלי בקשת רשת */
-  background-image:
-    radial-gradient(130% 55% at 18% 0%, rgba(242,237,225,.075), transparent 62%),
-    radial-gradient(95% 42% at 88% 72%, rgba(242,237,225,.05), transparent 60%);
-  background-attachment: fixed;
   height: 100dvh;
   overflow: hidden;
   display: grid;
@@ -76,6 +75,17 @@ body {
   grid-template-columns: minmax(0, 1fr);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
+}
+
+/* אבק הגיר יושב מעל הכתב, כמו על לוח אמיתי. כי הוא מעל הכול, גם כותרת המדור
+   הנעוצה מקבלת אותו אבק בדיוק — ולא מציירת יותר מלבן חלק משלה מעל רקע מוכתם.
+   שכבה אחת קבועה, לא תופסת נגיעות, מתחת ליריעות ולהודעות. */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 80; pointer-events: none;
+  background-image: var(--grain),
+    radial-gradient(130% 55% at 18% 0%, rgba(242,237,225,.052), transparent 62%),
+    radial-gradient(95% 42% at 88% 72%, rgba(242,237,225,.038), transparent 60%);
+  background-size: 180px 180px, auto, auto;
 }
 
 /* ---- משטחי הדפדפן נצבעים מהלוח, לא מברירת המחדל ---- */
@@ -98,7 +108,7 @@ svg.i.lg { width: 25px; height: 25px; }
 .bar {
   display: flex; align-items: flex-start; justify-content: space-between;
   gap: 12px;
-  padding: calc(26px + env(safe-area-inset-top, 0px)) var(--gut) 12px;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) var(--gut) 10px;
 }
 h1 {
   font-family: "Suez One", Alef, serif;
@@ -136,6 +146,7 @@ h1 {
   height: 3px; margin: 0;
   background: var(--rule);
   position: relative;
+  -webkit-mask: var(--tooth) 0 0 / 220px 220px; mask: var(--tooth) 0 0 / 220px 220px;
 }
 .progress i {
   display: block; height: 3px; background: var(--chalk); width: 0;
@@ -166,10 +177,11 @@ main {
   flex: none;
 }
 /* קו מדור חצי-מחוק, כמו על לוח אמיתי */
+/* מקפים שמורים לתיבת הכתיבה בלבד; קו המדור הוא משיכת גיר עם שן */
 .cat-head i {
   flex: 1; height: 2px; font-style: normal;
-  background: repeating-linear-gradient(90deg,
-    var(--rule) 0 26px, transparent 26px 33px, var(--rule) 33px 70px, transparent 70px 76px);
+  background: rgba(242,237,225,.40);
+  -webkit-mask: var(--tooth) 0 0 / 220px 220px; mask: var(--tooth) 0 0 / 220px 220px;
 }
 .count {
   font-size: var(--t-sm); color: var(--chalk-2); flex: none;
@@ -213,10 +225,13 @@ main {
 .ln.is-done { }
 .ln.is-done .ln-n {
   color: var(--chalk-3);
-  text-decoration: line-through;
-  text-decoration-color: var(--amber);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 1px;
+  -webkit-mask: var(--worn) 0 0 / 220px 220px; mask: var(--worn) 0 0 / 220px 220px;
+  /* קו המחיקה מצויר ולא text-decoration: הגופן שם line-through בגובה האמצע של
+     אות לטינית, שזה בדיוק הגג של אות עברית — הקו כיסה את הגג, ו-פ נקראה כמו ב.
+     כאן הקו חוצה את אמצע גוף האות (14.5px מתוך שורה של 27.5px), שורה-שורה. */
+  text-decoration: none;
+  background: linear-gradient(transparent .54em, var(--amber) .54em,
+    var(--amber) calc(.54em + 2px), transparent calc(.54em + 2px)) 0 0 / 100% 1.1em repeat-y;
 }
 .ln.is-done .ln-q { color: var(--chalk-3); }
 .ln.is-done .ln-who { color: var(--chalk-3); }
@@ -261,11 +276,14 @@ main {
 .qt.in { color: var(--chalk); border-bottom-color: var(--chalk); }
 
 /* ---- המחבר, נעוץ לתחתית ---- */
-.composer-wrap { padding: 9px var(--gut) 4px; min-width: 0; }
+.composer-wrap { padding: 8px var(--gut); min-width: 0; }
+/* מקופל: רק שורת הכתיבה. הרצועה וההסבר נפתחים כשכותבים, או כשהלוח ריק */
+.composer-wrap:not(.open):not(.roomy) #quickStrip,
+.composer-wrap:not(.open):not(.roomy) .hint { display: none; }
 .composer {
   display: flex; align-items: flex-end; gap: 10px;
   border: 2px dashed var(--rule);
-  padding: 9px 13px 9px 9px;
+  padding: 6px 13px 6px 6px;
 }
 .field {
   flex: 1; border: 0; background: none; resize: none;
@@ -301,6 +319,7 @@ code {
 }
 
 .suggest { display: flex; flex-wrap: wrap; gap: 7px; padding: 9px 0 0; }
+.suggest:empty { display: none; }
 .suggest .chip {
   display: inline-flex; align-items: center; gap: 5px;
   border: 1px solid var(--rule); background: none; cursor: pointer;
@@ -309,13 +328,13 @@ code {
 }
 
 /* ---- הפעולה הראשית ---- */
-.finish-dock { padding: 10px var(--gut) 0; }
+.finish-dock { padding: 8px var(--gut) 0; }
 .finish-dock[hidden] { display: none; }
 .finish-btn {
   display: flex; align-items: center; justify-content: center; gap: 9px;
   width: 100%; cursor: pointer;
-  padding: 13px;
-  border: 2px dashed var(--rule);
+  padding: 10px;
+  border: 0; position: relative;
   background: none; color: var(--chalk);
   font-family: "Suez One", Alef, serif;
   font-size: var(--t-lg);
@@ -323,6 +342,11 @@ code {
   transition: background var(--dur) var(--ease), transform 150ms var(--ease);
 }
 .finish-btn .num { color: var(--amber); }
+.finish-btn::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  border: 2px solid rgba(242,237,225,.40);
+  -webkit-mask: var(--tooth) 0 0 / 220px 220px; mask: var(--tooth) 0 0 / 220px 220px;
+}
 .finish-btn:active { transform: scale(.987); }
 .finish-btn.is-new { animation: rise 320ms var(--ease); }
 @keyframes rise { from { opacity: 0; transform: translateY(9px) } to { opacity: 1; transform: none } }
@@ -1711,6 +1735,7 @@ function updateChrome() {
   const total = state.items.length;
   const done = state.items.filter(i => i.done).length;
   const openN = total - done;
+  document.getElementById("composerWrap").classList.toggle("roomy", total === 0);
 
   /* היום והמניין, במילים ובגיר — במקום מד התקדמות בענבר */
   const DAYS = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
@@ -2177,15 +2202,27 @@ document.getElementById("ordReset").onclick = () => {
    ========================================================================= */
 const input = document.getElementById("input");
 function submitInput() {
+  const wasWriting = document.activeElement === input;
   const raw = input.value.trim();
   if (!raw) return;
   addFromText(raw);
   input.value = "";
   input.style.height = "auto";
   document.getElementById("suggest").innerHTML = "";
-  input.focus();
+  if (wasWriting) input.focus();   // אחרי הוספה בדיבור המקלדת לא קופצת סתם
 }
 document.getElementById("btnAdd").onclick = submitInput;
+
+/* המחבר נפתח כשכותבים בו ומתקפל כשיוצאים. נגיעה בכפתור בתוכו לא גונבת את
+   המיקוד מתיבת הכתיבה, כדי שהמקלדת לא תיסגר והרצועה לא תתקפל באמצע הוספה. */
+const cwrap = document.getElementById("composerWrap");
+input.addEventListener("focus", () => cwrap.classList.add("open"));
+input.addEventListener("pointerdown", () => cwrap.classList.add("open"));   // גם בלי אירוע focus
+input.addEventListener("blur", () => cwrap.classList.remove("open"));
+for (const ev of ["pointerdown", "mousedown"])
+  cwrap.addEventListener(ev, e => {
+    if (document.activeElement === input && e.target.closest("button")) e.preventDefault();
+  });
 input.addEventListener("keydown", e => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submitInput(); }
 });
