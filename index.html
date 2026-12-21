@@ -1528,9 +1528,13 @@ async function pull(force) {
 
   if (force || first || rev !== lastRev) {
     const res = await fbFetch(listPath() + "/items", "&pageSize=300");
+    const before = new Set(state.items.map(i => i.id));
+    const hadList = state.items.length > 0 || !first;   // התקנה חדשה: הכל "חדש", לא מודיעים
     state.items = (((res || {}).documents) || []).map(docToRow)
       .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
     save(LS_ITEMS, state.items);
+    if (hadList) announceArrivals(state.items.filter(i => !before.has(i.id) && !i.done &&
+      !(i.added_by && i.added_by === state.cfg.name)));
   }
   if (force || first || srev !== lastSrev) {
     const res = await fbFetch(listPath() + "/stats", "&pageSize=120");
@@ -1550,6 +1554,24 @@ async function pull(force) {
   lastRev = rev; lastSrev = srev;
   return true;
 }
+
+/* מישהו אחר הוסיף — הודעה קצרה, והשורה מסומנת בנקודה עד שנוגעים בה או לשתי דקות.
+   בלי פועל בזמן: השם לא אומר אם לכתוב "הוסיף" או "הוסיפה". */
+const freshIds = new Map();   // id -> עד מתי מסומן
+function announceArrivals(rows) {
+  if (!rows.length) return;
+  const until = Date.now() + 120000;
+  for (const r of rows) freshIds.set(r.id, until);
+  setTimeout(() => { const now = Date.now(); let gone = false;
+    for (const [id, t] of freshIds) if (t <= now) { freshIds.delete(id); gone = true; }
+    if (gone) render(); }, 120500);
+  const label = r => (r.qty > 1 || r.unit ? r.qty + (r.unit ? " " + r.unit : "") + " " : "") + r.name;
+  const who = [...new Set(rows.map(r => r.added_by).filter(Boolean))];
+  const names = rows.slice(0, 3).map(label).join(", ") + (rows.length > 3 ? " ועוד " + (rows.length - 3) : "");
+  toast((who.length === 1 ? "חדש מ" + who[0] + ": " : "חדש ברשימה: ") + names);
+  try { if (navigator.vibrate) navigator.vibrate([10, 60, 10]); } catch (_) {}
+}
+const isFresh = id => (freshIds.get(id) || 0) > Date.now();
 
 let syncing = false, lastChangeAt = 0;
 async function sync(force) {
@@ -1733,7 +1755,8 @@ function renderList() {
 function lineHtml(it) {
   const qty = (it.qty > 1 || it.unit) ? (it.qty + (it.unit ? " " + it.unit : "")) : "";
   const mine = it.added_by && it.added_by === state.cfg.name;
-  return '<div class="ln' + (it.done ? " is-done" : "") + '" data-id="' + esc(it.id) +
+  return '<div class="ln' + (it.done ? " is-done" : "") + (!it.done && isFresh(it.id) ? " is-new" : "") +
+    '" data-id="' + esc(it.id) +
     '" role="button" tabindex="0" aria-pressed="' + (it.done ? "true" : "false") +
     '" aria-label="' + esc(it.name) + (qty ? ", " + esc(qty) : "") + '">' +
     '<span class="ln-n">' + esc(it.name) + "</span>" +
@@ -1891,6 +1914,7 @@ function updateChrome() {
    והשורה נשארת היכן שהיא — לוח לא מסדר את עצמו מחדש תחת היד. */
 function toggleLine(el) {
   const id = el.dataset.id;
+  freshIds.delete(id);
   const it = state.items.find(x => x.id === id);
   if (!it) return;
   const now = !it.done;
@@ -2018,6 +2042,7 @@ let lastTap = { id: null, t: 0 }, armTimer = null, leaving = 0;
 const LS_HINT = "sl_shop_hint";
 function shopTap(line) {
   const id = line.dataset.id;
+  if (freshIds.delete(id)) line.classList.remove("is-new");
   if (line.closest(".cart-sec")) return shopReturn(id);         // מהעגלה: נקישה אחת מחזירה
   const now = Date.now();
   if (lastTap.id === id && now - lastTap.t < 450) {
