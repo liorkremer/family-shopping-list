@@ -179,6 +179,25 @@ rendered on one list and measured; Lior chose the exercise book.
 - **The chalk board is kept dormant** as `:root[data-theme="chalk"]`, reachable
   with `?theme=chalk`, and was verified identical to the shipped chalk build.
 
+## The shopping tab is its own surface (2026-12-21)
+
+"אני בקניות" is the one screen allowed to leave the notebook's flat ruled page,
+because it is read at arm's length from a moving cart. Lior chose this over
+three quieter treatments (aisle bands, a yellow fridge note, a receipt strip).
+
+- **Ground** `#eef0f4`, a cool grey, so white cards lift off it.
+- **Progress card** at the top: the open count in Suez One at 3.6rem, then
+  "X מתוך Y כבר בעגלה", then a rounded 10px bar in the red.
+- **Aisle plaques:** each aisle in walking order is a rounded plaque in its own
+  category hue (`hsl(h s 26%)` from CATS), with a white numbered disc, the
+  aisle emoji and a count pill. They stick 8px below the header; a ground-coloured
+  shadow above hides the cards scrolling behind.
+- **Items** are white 16px-radius cards with a soft shadow, a 44px emoji tile
+  tinted in the aisle hue, the name at 1.625rem, and the quantity as a red pill.
+  A first tap rings the card in red and says "עוד נקישה".
+- **The cart** is a card at the foot with the finish button.
+- Every rule is scoped to `body.in-shop`, so the list and catalogue never change.
+
 ## Overview
 
 **Creative North Star: "The Market Chalk Board"**

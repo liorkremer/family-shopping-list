@@ -554,6 +554,88 @@ nav button.on:after {
 .shop-finish { margin-top: 14px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
 @media (prefers-reduced-motion: reduce) { .ln.gone, .ln.taking { transition: none; animation: none; } }
 
+/* ==== אני בקניות: המעבר בסופר — כרטיס התקדמות, שלטי מעברים ממוספרים בצבע המדור,
+   ומוצר ככרטיס עם תמונה. מעוצב לקריאה מאורך העגלה. ==== */
+.shop-hero, .cat-no, .cat-ico, .ln-e { display: none; }
+body.in-shop { --slate: #eef0f4; --slate-deep: #e4e7ee; }
+body.in-shop .sub, body.in-shop .progress { display: none; }
+body.in-shop .bar { padding-bottom: 4px; }
+body.in-shop .shop-hero {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; row-gap: 12px;
+  margin: 6px 0 6px; padding: 16px 18px 18px;
+  background: var(--slate-lift); border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(var(--ink), .06), 0 8px 24px -12px rgba(var(--ink), .18);
+}
+body.in-shop .sh-num {
+  font-family: "Suez One", Alef, serif; font-size: 3.6rem; line-height: .9; color: var(--chalk);
+  letter-spacing: -.03em;
+}
+body.in-shop .sh-txt { display: flex; flex-direction: column; gap: 3px; }
+body.in-shop .sh-txt strong { font-family: "Suez One", Alef, serif; font-weight: 400; font-size: var(--t-lg); color: var(--chalk); }
+body.in-shop .sh-txt span { font-size: var(--t-sm); color: var(--chalk-2); }
+body.in-shop .sh-bar {
+  grid-column: 1 / -1; height: 10px; border-radius: 99px; overflow: hidden;
+  background: rgba(var(--ink), .09);
+}
+body.in-shop .sh-bar i {
+  display: block; height: 100%; border-radius: 99px; background: var(--amber);
+  transition: width 420ms var(--ease);
+}
+body.in-shop .cat { margin-top: 14px; }
+body.in-shop .cat-head {
+  top: 8px; align-items: center; gap: 10px;
+  padding: 9px 10px 9px 14px; margin-bottom: 8px;
+  background: hsl(var(--h) var(--s) 26%); border-radius: 14px;
+  /* פס בצבע הרקע מעל השלט מסתיר את הכרטיסים שגוללים מאחוריו */
+  box-shadow: 0 -8px 0 4px var(--slate), 0 6px 14px -8px hsl(var(--h) var(--s) 20% / .7);
+}
+body.in-shop .cat-head i { display: none; }
+body.in-shop .cat-no {
+  display: grid; place-items: center; flex: none;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: #fff; color: hsl(var(--h) var(--s) 24%);
+  font-family: "Suez One", Alef, serif; font-size: var(--t-md);
+}
+body.in-shop .cat-ico { display: block; font-size: 1.35rem; line-height: 1; }
+body.in-shop .cat-name { color: #fff; font-size: var(--t-lg); letter-spacing: 0; }
+body.in-shop .cat-head .count {
+  color: #fff; background: rgba(255,255,255,.16); border-radius: 99px;
+  min-width: 30px; padding: 3px 9px; text-align: center; font-size: var(--t-sm);
+}
+body.in-shop #view > .cat .ln {
+  background: var(--slate-lift); border: 0; border-radius: 16px;
+  margin: 0 0 8px; padding: 10px 12px; min-height: 64px; align-items: center; gap: 12px;
+  box-shadow: 0 1px 2px rgba(var(--ink), .06), 0 4px 14px -8px rgba(var(--ink), .16);
+  transition: transform 140ms var(--ease), box-shadow 140ms var(--ease), opacity 320ms var(--ease);
+}
+body.in-shop #view > .cat .ln:active { transform: scale(.985); }
+body.in-shop .ln-e {
+  display: grid; place-items: center; flex: none;
+  width: 44px; height: 44px; border-radius: 12px; font-size: 1.5rem;
+  background: hsl(var(--h, 220) var(--s, 30%) 94%);
+}
+body.in-shop .cat { --h: 220; --s: 30%; }
+body.in-shop #view > .cat .ln-n { font-size: 1.625rem; }
+body.in-shop #view > .cat .ln-q {
+  background: rgba(192, 57, 43, .10); color: var(--amber-deep);
+  border-radius: 99px; padding: 4px 11px; font-size: var(--t-md);
+}
+body.in-shop #view > .cat .ln.armed {
+  background: var(--slate-lift); box-shadow: 0 0 0 2px var(--amber), 0 6px 18px -8px rgba(192,57,43,.45);
+}
+body.in-shop #view > .cat .ln.armed .ln-r::after {
+  content: "עוד נקישה"; font-size: var(--t-xs); color: var(--amber-deep);
+}
+body.in-shop .cart-sec {
+  margin-top: 18px; border: 0; background: var(--slate-lift); border-radius: 16px; padding: 4px 14px 14px;
+  box-shadow: 0 1px 2px rgba(var(--ink), .06);
+}
+body.in-shop .cart-sec .ln { border-radius: 0; }
+body.in-shop .shop-finish { border-radius: 12px; }
+body.in-shop .ln-e:empty { display: none; }
+
+
+
 
 /* =========================================================================
    שכבת המגע — מה שמפריד בין אפליקציה לאתר על טלפון
@@ -1689,6 +1771,13 @@ function renderShop() {
     return '<div class="empty"><span class="big">' + ico("cart") + "</span>" +
            "<strong>הרשימה ריקה</strong>אין מה לקנות כרגע.</div>";
   }
+  const pct = Math.round(done.length / state.items.length * 100);
+  html += '<div class="shop-hero"><div class="sh-num num">' + open.length + '</div>' +
+          '<div class="sh-txt"><strong>' + (open.length === 1 ? "פריט נשאר" : "נשארו לקחת") + '</strong>' +
+          '<span><span class="num">' + done.length + '</span> מתוך <span class="num">' + state.items.length +
+          '</span> כבר בעגלה</span></div>' +
+          '<div class="sh-bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100">' +
+          '<i style="width:' + pct + '%"></i></div></div>';
   if (!open.length) {
     html += '<div class="shop-done"><strong>הכל בעגלה</strong>אפשר לסיים את הקנייה.</div>';
   }
@@ -1698,11 +1787,14 @@ function renderShop() {
     if (!groups.has(cat)) groups.set(cat, []);
     groups.get(cat).push(it);
   }
+  let aisleNo = 0;
   for (const cat of catOrder()) {
     const items = groups.get(cat.id);
     if (!items) continue;
+    aisleNo++;
     items.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
-    html += '<section class="cat"><span class="cat-head">' +
+    html += '<section class="cat" style="--h:' + (cat.h || 220) + ';--s:' + (cat.s || 30) + '%"><span class="cat-head">' +
+            '<span class="cat-no num">' + aisleNo + '</span><span class="cat-ico" aria-hidden="true">' + (cat.icon || "") + "</span>" +
             '<span class="cat-name">' + esc(cat.name) + "</span><i></i>" +
             '<span class="count num">' + items.length + "</span></span>" +
             items.map(lineHtml).join("") + "</section>";
@@ -1759,6 +1851,7 @@ function lineHtml(it) {
     '" data-id="' + esc(it.id) +
     '" role="button" tabindex="0" aria-pressed="' + (it.done ? "true" : "false") +
     '" aria-label="' + esc(it.name) + (qty ? ", " + esc(qty) : "") + '">' +
+    '<span class="ln-e" aria-hidden="true">' + esc(it.emoji || emojiFor(it.name, it.category)) + "</span>" +
     '<span class="ln-n">' + esc(it.name) + "</span>" +
     '<span class="ln-r">' +
       (it.note ? '<span class="ln-note" title="' + esc(it.note) + '"></span>' : "") +
@@ -1908,6 +2001,7 @@ function updateChrome() {
   document.getElementById("tabList").classList.toggle("on", state.tab === "list");
   document.getElementById("tabCatalog").classList.toggle("on", state.tab === "catalog");
   document.getElementById("tabShop").classList.toggle("on", state.tab === "shop");
+  document.body.classList.toggle("in-shop", state.tab === "shop");
 }
 
 /* מחיקת גיר במקום. המחלקה מתחלפת על האלמנט החי, המעבר באמת רץ,
