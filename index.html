@@ -517,6 +517,42 @@ nav button.on:after {
   padding: 10px; animation: up 260ms var(--ease);
 }
 .toast[hidden] { display: none; }
+.toast:has(#toastAct:not([hidden])) {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  text-align: start; padding: 4px 6px 4px 14px;
+}
+#toastAct {
+  border: 0; background: none; cursor: pointer; flex: none;
+  color: var(--amber); font-family: "Suez One", Alef, serif; font-size: var(--t-md);
+  padding: 10px 12px; min-height: 44px;
+}
+
+/* ---- אני בקניות: רק מה שנשאר לקחת ---- */
+.ln.armed { background: rgba(var(--ink), .07); }
+.ln.taking { animation: wipe 420ms var(--ease); }
+.ln.taking .ln-n { color: var(--chalk-3);
+  background: linear-gradient(transparent .54em, var(--amber) .54em,
+    var(--amber) calc(.54em + 2px), transparent calc(.54em + 2px)) 0 0 / 100% 1.1em repeat-y; }
+.ln.gone {
+  overflow: hidden; opacity: 0; max-height: 0 !important; min-height: 0;
+  padding-block: 0; border-bottom-width: 0;
+  transition: opacity 220ms var(--ease), max-height 260ms var(--ease), padding 260ms var(--ease);
+}
+.cart-sec { margin-top: 26px; border-top: 1px solid var(--rule); }
+.cart-toggle {
+  width: 100%; border: 0; background: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0; min-height: 48px;
+  color: var(--chalk-2); font-family: Alef, sans-serif; font-size: var(--t-md);
+}
+.cart-toggle .chev { transition: transform 200ms var(--ease); }
+.cart-sec.open .cart-toggle .chev { transform: rotate(180deg); }
+.cart-hint { font-size: var(--t-xs); color: var(--chalk-3); padding: 0 0 8px; }
+.shop-done { text-align: center; padding: 48px 0 12px; color: var(--chalk-2); }
+.shop-done strong { display: block; font-family: "Suez One", Alef, serif;
+  font-size: var(--t-xl); color: var(--chalk); margin-bottom: 6px; }
+.shop-finish { margin-top: 14px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .ln.gone, .ln.taking { transition: none; animation: none; } }
 
 
 /* =========================================================================
@@ -642,9 +678,13 @@ button, a, [role="button"], .ln, .prod, .qt, .ord-row {
     <span class="ico"><svg class="i"><use href="#i-add-grid"/></svg></span>
     <span>הוספת מוצרים</span>
   </button>
+  <button id="tabShop">
+    <span class="ico"><svg class="i"><use href="#i-cart"/></svg></span>
+    <span>אני בקניות</span>
+  </button>
 </nav>
 
-<div class="toast" id="toast" hidden><span id="toastText"></span></div>
+<div class="toast" id="toast" hidden><span id="toastText"></span><button id="toastAct" hidden></button></div>
 
 <!-- עריכת פריט -->
 <div class="overlay" id="editOverlay" hidden>
@@ -1182,14 +1222,9 @@ function segmentSpoken(text) {
    ========================================================================= */
 function findMergeTarget(p) {
   const key = dedupeKey(p.name);
-  let hit = state.items.find(it => !it.done && dedupeKey(it.name) === key);
-  if (hit) return hit;
-  hit = state.items.find(it => {
-    if (it.done) return false;
-    const k = dedupeKey(it.name);
-    return (k.startsWith(key + " ") || key.startsWith(k + " ")) && it.category === p.category;
-  });
-  return hit || null;
+  /* רק שם זהה מתאחד. "מים" ו"מים קטנים" הם שני מוצרים — איחוד לפי תחילית
+     בלע את הקצר לתוך הארוך */
+  return state.items.find(it => !it.done && dedupeKey(it.name) === key) || null;
 }
 
 function newRow(p) {
@@ -1621,6 +1656,50 @@ function quickHtml() {
 }
 
 
+/* אני בקניות: רק מה שעוד לא בעגלה, על כל המסך. נקישה כפולה מעבירה לעגלה,
+   והעגלה בתחתית מחזירה בנקישה אחת — שתי דרכים לתקן נקישה בטעות. */
+let cartOpen = false;
+function renderShop() {
+  const open = state.items.filter(i => !i.done);
+  const done = state.items.filter(i => i.done);
+  let html = "";
+  if (!state.items.length) {
+    return '<div class="empty"><span class="big">' + ico("cart") + "</span>" +
+           "<strong>הרשימה ריקה</strong>אין מה לקנות כרגע.</div>";
+  }
+  if (!open.length) {
+    html += '<div class="shop-done"><strong>הכל בעגלה</strong>אפשר לסיים את הקנייה.</div>';
+  }
+  const groups = new Map();
+  for (const it of open) {
+    const cat = CAT_BY_ID[it.category] ? it.category : "other";
+    if (!groups.has(cat)) groups.set(cat, []);
+    groups.get(cat).push(it);
+  }
+  for (const cat of catOrder()) {
+    const items = groups.get(cat.id);
+    if (!items) continue;
+    items.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+    html += '<section class="cat"><span class="cat-head">' +
+            '<span class="cat-name">' + esc(cat.name) + "</span><i></i>" +
+            '<span class="count num">' + items.length + "</span></span>" +
+            items.map(lineHtml).join("") + "</section>";
+  }
+  if (done.length) {
+    html += '<section class="cart-sec' + (cartOpen ? " open" : "") + '">' +
+            '<button class="cart-toggle" data-act="cart" aria-expanded="' + cartOpen + '">' +
+            '<span>בעגלה · <span class="num">' + done.length + "</span></span>" +
+            '<span class="chev">' + ico("down", "sm") + "</span></button>";
+    if (cartOpen) {
+      html += '<div class="cart-hint">נקישה על מוצר מחזירה אותו לרשימה</div>' +
+              done.map(lineHtml).join("");
+    }
+    html += '<button class="btn primary shop-finish" data-act="finish">' + ico("check") +
+            " סיימתי קנייה</button></section>";
+  }
+  return html;
+}
+
 function renderList() {
   if (!state.items.length) {
     return '<div class="empty"><span class="big">' + ico("cart") + "</span>" +
@@ -1737,7 +1816,7 @@ function render() {
   const quickScroll = prevQuick ? prevQuick.scrollLeft : 0;
 
   document.getElementById("view").innerHTML =
-    state.tab === "list" ? renderList() : renderCatalog();
+    state.tab === "list" ? renderList() : state.tab === "shop" ? renderShop() : renderCatalog();
 
   if (quickScroll) {
     const nextQuick = document.querySelector(".quick");
@@ -1752,7 +1831,7 @@ function render() {
 function updateChrome() {
   document.getElementById("composerWrap").style.display = state.tab === "list" ? "" : "none";
   document.getElementById("title").textContent =
-    state.tab === "list" ? "רשימת קניות" : "הוספת מוצרים";
+    state.tab === "list" ? "רשימת קניות" : state.tab === "shop" ? "אני בקניות" : "הוספת מוצרים";
 
   const total = state.items.length;
   const done = state.items.filter(i => i.done).length;
@@ -1762,7 +1841,10 @@ function updateChrome() {
   /* היום והמניין, במילים ובגיר — במקום מד התקדמות בענבר */
   const DAYS = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
   const sub = document.getElementById("sub");
-  if (state.tab === "list") {
+  if (state.tab === "shop") {
+    sub.textContent = openN === 0 ? "הכל בעגלה" : "נשארו " + openN + (openN === 1 ? " פריט" : " פריטים");
+    sub.hidden = false;
+  } else if (state.tab === "list") {
     const day = DAYS[new Date().getDay()];
     sub.textContent = total === 0 ? day
       : day + " · נשארו " + openN + (openN === 1 ? " פריט" : " פריטים");
@@ -1777,7 +1859,7 @@ function updateChrome() {
   /* פס ההתקדמות — הסימן היחיד שצריך בסופר כדי לדעת כמה נשאר */
   /* הקו הכבד הוא חלק מהלוח, לא מחוון. הוא נשאר גם כשהלוח ריק. */
   const prog = document.getElementById("progress");
-  prog.hidden = state.tab !== "list";
+  prog.hidden = state.tab === "catalog";
   document.getElementById("progressBar").style.width =
     total > 0 ? (done / total * 100) + "%" : "0%";
 
@@ -1802,6 +1884,7 @@ function updateChrome() {
 
   document.getElementById("tabList").classList.toggle("on", state.tab === "list");
   document.getElementById("tabCatalog").classList.toggle("on", state.tab === "catalog");
+  document.getElementById("tabShop").classList.toggle("on", state.tab === "shop");
 }
 
 /* מחיקת גיר במקום. המחלקה מתחלפת על האלמנט החי, המעבר באמת רץ,
@@ -1854,7 +1937,7 @@ document.getElementById("view").addEventListener("keydown", e => {
   const target = e.target.closest('.ln, .prod');
   if (!target || e.target.closest("button")) return;
   e.preventDefault();
-  if (target.classList.contains("ln")) return toggleLine(target);
+  if (target.classList.contains("ln")) return state.tab === "shop" ? shopTake(target) : toggleLine(target);
   addOne(target.dataset.name, target.dataset.cat, target.dataset.emoji, 1);
   render(); sync();
   toast(target.dataset.name + " נוסף");
@@ -1865,8 +1948,11 @@ document.getElementById("view").addEventListener("click", e => {
   const line = e.target.closest(".ln");
   if (line) {
     if (pressFired) { pressFired = false; return; }
+    if (state.tab === "shop") return shopTap(line);
     return toggleLine(line);
   }
+  if (e.target.closest('[data-act="cart"]')) { cartOpen = !cartOpen; render(); return; }
+  if (e.target.closest('[data-act="finish"]')) { openFinish(); return; }
 
 
   const act = e.target.closest("[data-act]");
@@ -1927,10 +2013,74 @@ document.getElementById("view").addEventListener("input", e => {
   if (box) { box.focus(); box.setSelectionRange(pos, pos); }
 });
 
+/* ---------- אני בקניות ---------- */
+let lastTap = { id: null, t: 0 }, armTimer = null, leaving = 0;
+const LS_HINT = "sl_shop_hint";
+function shopTap(line) {
+  const id = line.dataset.id;
+  if (line.closest(".cart-sec")) return shopReturn(id);         // מהעגלה: נקישה אחת מחזירה
+  const now = Date.now();
+  if (lastTap.id === id && now - lastTap.t < 450) {
+    lastTap = { id: null, t: 0 }; clearTimeout(armTimer);
+    return shopTake(line);
+  }
+  document.querySelectorAll(".ln.armed").forEach(n => n.classList.remove("armed"));
+  lastTap = { id, t: now };
+  line.classList.add("armed");
+  clearTimeout(armTimer);
+  armTimer = setTimeout(() => {
+    line.classList.remove("armed");
+    const seen = +(localStorage.getItem(LS_HINT) || 0);
+    if (seen < 3) { localStorage.setItem(LS_HINT, seen + 1); toast("נקישה כפולה מעבירה לעגלה"); }
+  }, 460);
+}
+function shopTake(line) {
+  const id = line.dataset.id;
+  const it = state.items.find(x => x.id === id);
+  if (!it || it.done) return;
+  applyPatch(id, { done: true });
+  try { if (navigator.vibrate) navigator.vibrate(12); } catch (_) {}
+  line.classList.remove("armed");
+  line.style.maxHeight = line.offsetHeight + "px";
+  line.classList.add("taking");
+  leaving++;
+  setTimeout(() => line.classList.add("gone"), 300);
+  setTimeout(() => { if (--leaving === 0 && state.tab === "shop") render(); }, 600);
+  updateChrome();
+  toast(it.name + " בעגלה", { label: "ביטול", run: () => shopReturn(id) });
+  sync();
+}
+function shopReturn(id) {
+  const it = state.items.find(x => x.id === id);
+  if (!it) return;
+  applyPatch(id, { done: false });
+  render();
+  toast(it.name + " חזר לרשימה");
+  sync();
+}
+
+/* המסך לא נכבה באמצע הסופר */
+let wakeLock = null;
+async function holdScreen() {
+  if (state.tab !== "shop" || document.hidden || wakeLock || !navigator.wakeLock) return;
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+    wakeLock.addEventListener("release", () => { wakeLock = null; });
+  } catch (_) { wakeLock = null; }
+}
+function releaseScreen() { if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) holdScreen(); });
+
 /* ---------- ניווט ---------- */
 const toTop = () => document.getElementById("view").scrollTo(0, 0);
-document.getElementById("tabList").onclick = () => { state.tab = "list"; render(); toTop(); };
-document.getElementById("tabCatalog").onclick = () => { state.tab = "catalog"; render(); toTop(); };
+function goTab(t) {
+  state.tab = t; cartOpen = false;
+  render(); toTop();
+  if (t === "shop") holdScreen(); else releaseScreen();
+}
+document.getElementById("tabList").onclick = () => goTab("list");
+document.getElementById("tabCatalog").onclick = () => goTab("catalog");
+document.getElementById("tabShop").onclick = () => goTab("shop");
 
 /* =========================================================================
    7. הצעות תוך כדי הקלדה
@@ -1984,9 +2134,13 @@ document.getElementById("suggest").addEventListener("click", e => {
    8. Toast
    ========================================================================= */
 let toastTimer = null;
-function toast(text) {
+function toast(text, action) {
   const el = document.getElementById("toast");
   document.getElementById("toastText").textContent = text;
+  const btn = document.getElementById("toastAct");
+  btn.hidden = !action;
+  btn.onclick = action ? () => { el.hidden = true; clearTimeout(toastTimer); action.run(); } : null;
+  if (action) btn.textContent = action.label;
   el.hidden = false;
   /* ההודעה נכתבת בשולי הלוח, מעל כל מה שקבוע ברגל המסך. מדף הסיום
      מופיע ונעלם, אז נמדד הגבוה מביניהם בזמן ההצגה ולא נקבע מראש */
@@ -2001,7 +2155,7 @@ function toast(text) {
     ? Math.round(document.documentElement.clientHeight - edge) + 10
     : 96) + "px";
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, 2400);
+  toastTimer = setTimeout(() => { el.hidden = true; }, action ? 5000 : 2400);
 }
 
 /* =========================================================================
@@ -2223,15 +2377,33 @@ document.getElementById("ordReset").onclick = () => {
    10. קלט ראשי
    ========================================================================= */
 const input = document.getElementById("input");
+/* ההקלטה ממשיכה לשמוע כמה שניות אחרי שמפסיקים לדבר, ותוצאה סופית שהגיעה אחרי
+   הנקישה על + כתבה את המשפט חזרה לתיבה. ההוספה עוצרת את ההקלטה ומתעלמת מכל מה
+   שעוד בדרך. ומקלדת שמכתיבה (מיקרופון של המקלדת) מחזיקה את המילים "בהרכבה" —
+   אם מנקים בלי לסגור אותה קודם, היא מחזירה אותן. */
+let stopVoice = () => {};
+let composing = false;
+input.addEventListener("compositionstart", () => { composing = true; });
+input.addEventListener("compositionend", () => { composing = false; });
+function clearInput() {
+  input.value = "";
+  input.style.height = "auto";
+  document.getElementById("suggest").innerHTML = "";
+}
 function submitInput() {
   const wasWriting = document.activeElement === input;
   const raw = input.value.trim();
   if (!raw) return;
+  stopVoice();
+  if (composing) input.blur();                     // סוגר את ההרכבה לפני הניקוי
   addFromText(raw);
-  input.value = "";
-  input.style.height = "auto";
-  document.getElementById("suggest").innerHTML = "";
+  clearInput();
   if (wasWriting) input.focus();   // אחרי הוספה בדיבור המקלדת לא קופצת סתם
+  /* רשת ביטחון: אם משהו החזיר את אותו טקסט (או את סופו) מיד אחרי הניקוי */
+  for (const ms of [60, 400, 1200]) setTimeout(() => {
+    const v = input.value.trim();
+    if (v && raw.endsWith(v)) clearInput();
+  }, ms);
 }
 document.getElementById("btnAdd").onclick = submitInput;
 
@@ -2262,14 +2434,17 @@ const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (SpeechRec) {
   const micBtn = document.getElementById("btnMic");
   micBtn.hidden = false;
-  let recog = null, listening = false;
+  let recog = null, listening = false, gen = 0;
 
   /* רק מחלקה — הכפתור מכיל SVG, ו-textContent היה מוחק אותו */
   const stopUi = () => { listening = false; micBtn.classList.remove("rec");
     micBtn.setAttribute("aria-label", "הוספה בדיבור"); };
 
+  stopVoice = () => { gen++; if (listening && recog) { try { recog.abort(); } catch {} stopUi(); } };
+
   micBtn.onclick = () => {
     if (listening) { try { recog.stop(); } catch {} return; }
+    const my = ++gen;
     recog = new SpeechRec();
     recog.lang = "he-IL";
     recog.interimResults = true;
@@ -2285,6 +2460,7 @@ if (SpeechRec) {
       toast(ev.error === "not-allowed" ? "אין הרשאת מיקרופון" : "לא הצלחתי לשמוע");
     };
     recog.onresult = ev => {
+      if (my !== gen) return;          // הקלטה שכבר נוספה — לא כותבים אותה שוב
       let txt = "";
       for (let i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
       txt = txt.trim();
