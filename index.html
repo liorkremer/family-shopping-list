@@ -517,7 +517,7 @@ nav button.on:after {
   padding: 10px; animation: up 260ms var(--ease);
 }
 .toast[hidden] { display: none; }
-.toast:has(#toastAct:not([hidden])) {
+.toast:not([hidden]):has(#toastAct:not([hidden])) {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   text-align: start; padding: 4px 6px 4px 14px;
 }
@@ -2182,6 +2182,12 @@ function toast(text, action) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, action ? 5000 : 2400);
 }
+
+/* נגיעה בהודעה (לא בכפתור שבה) סוגרת אותה מיד */
+document.getElementById("toast").addEventListener("click", e => {
+  if (e.target.closest("#toastAct")) return;
+  e.currentTarget.hidden = true; clearTimeout(toastTimer);
+});
 
 /* =========================================================================
    9. מודאלים
