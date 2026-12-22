@@ -561,38 +561,37 @@ body.in-shop { --slate: #eef0f4; --slate-deep: #e4e7ee; }
 body.in-shop .sub, body.in-shop .progress { display: none; }
 body.in-shop .bar { padding-bottom: 4px; }
 body.in-shop .shop-hero {
-  display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; row-gap: 12px;
-  margin: 6px 0 6px; padding: 16px 18px 18px;
-  background: var(--slate-lift); border-radius: 18px;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 10px; row-gap: 8px;
+  margin: 0; padding: 8px 14px 10px;
+  background: var(--slate-lift); border-radius: 14px;
   box-shadow: 0 1px 2px rgba(var(--ink), .06), 0 8px 24px -12px rgba(var(--ink), .18);
 }
 body.in-shop .sh-num {
-  font-family: "Suez One", Alef, serif; font-size: 3.6rem; line-height: .9; color: var(--chalk);
+  font-family: "Suez One", Alef, serif; font-size: 2rem; line-height: 1; color: var(--chalk);
   letter-spacing: -.03em;
 }
-body.in-shop .sh-txt { display: flex; flex-direction: column; gap: 3px; }
-body.in-shop .sh-txt strong { font-family: "Suez One", Alef, serif; font-weight: 400; font-size: var(--t-lg); color: var(--chalk); }
-body.in-shop .sh-txt span { font-size: var(--t-sm); color: var(--chalk-2); }
+body.in-shop .sh-txt { font-family: "Suez One", Alef, serif; font-weight: 400; font-size: var(--t-lg); color: var(--chalk); }
+body.in-shop .sh-cart { font-size: var(--t-sm); color: var(--chalk-2); }
 body.in-shop .sh-bar {
-  grid-column: 1 / -1; height: 10px; border-radius: 99px; overflow: hidden;
+  grid-column: 1 / -1; height: 6px; border-radius: 99px; overflow: hidden;
   background: rgba(var(--ink), .09);
 }
 body.in-shop .sh-bar i {
   display: block; height: 100%; border-radius: 99px; background: var(--amber);
   transition: width 420ms var(--ease);
 }
-body.in-shop .cat { margin-top: 14px; }
+body.in-shop .cat { margin-top: 9px; }
 body.in-shop .cat-head {
   top: 8px; align-items: center; gap: 10px;
-  padding: 9px 10px 9px 14px; margin-bottom: 8px;
-  background: hsl(var(--h) var(--s) 26%); border-radius: 14px;
+  padding: 5px 10px; margin-bottom: 5px;
+  background: hsl(var(--h) var(--s) 26%); border-radius: 12px;
   /* פס בצבע הרקע מעל השלט מסתיר את הכרטיסים שגוללים מאחוריו */
-  box-shadow: 0 -8px 0 4px var(--slate), 0 6px 14px -8px hsl(var(--h) var(--s) 20% / .7);
+  box-shadow: 0 -5px 0 4px var(--slate), 0 6px 14px -8px hsl(var(--h) var(--s) 20% / .7);
 }
 body.in-shop .cat-head i { display: none; }
 body.in-shop .cat-no {
   display: grid; place-items: center; flex: none;
-  width: 30px; height: 30px; border-radius: 50%;
+  width: 27px; height: 27px; border-radius: 50%;
   background: #fff; color: hsl(var(--h) var(--s) 24%);
   font-family: "Suez One", Alef, serif; font-size: var(--t-md);
 }
@@ -603,15 +602,15 @@ body.in-shop .cat-head .count {
   min-width: 30px; padding: 3px 9px; text-align: center; font-size: var(--t-sm);
 }
 body.in-shop #view > .cat .ln {
-  background: var(--slate-lift); border: 0; border-radius: 16px;
-  margin: 0 0 8px; padding: 10px 12px; min-height: 64px; align-items: center; gap: 12px;
+  background: var(--slate-lift); border: 0; border-radius: 13px;
+  margin: 0 0 4px; padding: 5px 9px; min-height: 50px; align-items: center; gap: 12px;
   box-shadow: 0 1px 2px rgba(var(--ink), .06), 0 4px 14px -8px rgba(var(--ink), .16);
   transition: transform 140ms var(--ease), box-shadow 140ms var(--ease), opacity 320ms var(--ease);
 }
 body.in-shop #view > .cat .ln:active { transform: scale(.985); }
 body.in-shop .ln-e {
   display: grid; place-items: center; flex: none;
-  width: 44px; height: 44px; border-radius: 12px; font-size: 1.5rem;
+  width: 38px; height: 38px; border-radius: 10px; font-size: 1.4rem;
   background: hsl(var(--h, 220) var(--s, 30%) 94%);
 }
 body.in-shop .cat { --h: 220; --s: 30%; }
@@ -632,7 +631,9 @@ body.in-shop .cart-sec {
 }
 body.in-shop .cart-sec .ln { border-radius: 0; }
 body.in-shop .shop-finish { border-radius: 12px; }
-body.in-shop .ln-e:empty { display: none; }
+body.in-shop .ln-e.is-letter {
+  font-family: "Suez One", Alef, serif; font-size: 1.25rem; color: hsl(var(--h, 220) var(--s, 30%) 28%);
+}
 
 
 
@@ -958,7 +959,7 @@ const CATALOG = {
 /* מילון לזיהוי מדור מטקסט חופשי */
 const DICT = {
   produce: ["עגבני","מלפפון","בצל","שום","תפוח אדמה","תפוא","גזר","חסה","כרוב","כרובית","ברוקולי",
-    "פלפל אדום","פלפל ירוק","פלפלים","חציל","קישוא","דלעת","בטטה","סלרי","פטרוזיליה","כוסברה","שמיר",
+    "פלפל אדום","פלפל ירוק","פלפל צהוב","פלפל כתום","פלפל חריף","פלפלים","גמבה","חציל","קישוא","דלעת","בטטה","סלרי","פטרוזיליה","כוסברה","שמיר",
     "נענע","בזיליקום","תרד","רוקט","תירס","שעועית ירוקה","אפונה","פטריות","לימון","תפוז","קלמנטינ",
     "אשכולית","בננ","תפוח","אגס","ענב","אבטיח","מלון","אפרסק","נקטרינ","שזיף","משמש","תות","אוכמני",
     "פטל","דובדבן","רימון","אבוקדו","מנגו","אננס","קיווי","תמר","תאנ","פומלה","ג'ינג'ר","זנגביל",
@@ -1166,6 +1167,60 @@ function emojiFor(name, cat) {
   return CAT_BY_ID[cat] ? CAT_BY_ID[cat].icon : "🛒";
 }
 
+/* ---- התמונה במסך הקניות. תמונה שגויה גרועה מבלי תמונה: חסה ליד פלפל שולחת
+   את העין למדף הלא נכון. לכן מה שאין לו תמונה משלו מקבל את האות הראשונה שלו. ---- */
+const PICTURES = {
+  "🍅": "עגבניות שרי,עגבניות תמר", "🫑": "פלפלים,פלפל ירוק,פלפל אדום,פלפל צהוב,פלפל כתום,גמבה",
+  "🌶️": "פלפל חריף,הריסה", "🫐": "אוכמניות", "🥔": "תפוח אדמה,תפוד", "🍐": "אגס", "🍑": "אפרסק,נקטרינה,משמש",
+  "🥭": "מנגו", "🥝": "קיווי", "🍒": "דובדבן,דובדבנים", "🍊": "קלמנטינה,קלמנטינות,אשכולית,פומלה", "🍎": "תפוחים,תפוח עץ",
+  "🍓": "תות,תות שדה", "🍇": "ענב", "🫚": "ג'ינג'ר,זנגביל", "🌿": "פטרוזיליה,כוסברה,שמיר,נענע,בזיליקום,עירית,רוזמרין,טימין",
+  "🥬": "תרד,רוקט,סלרי,כרישה", "🎃": "דלעת", "🥜": "קשיו", "🌰": "אגוזי מלך,ערמונים",
+  "🍞": "לחם מלא,טוסט", "🫓": "פיתות,פיתה,לאפה", "🥯": "בייגל", "🍰": "עוגה,עוגת גבינה", "🥐": "מאפה",
+  "🥛": "שמנת,שמנת מתוקה,שמנת לבישול,שוקו,לבן,אשל", "🥣": "יוגורט,קוטג,מעדן,חומוס,טחינה", "🧀": "גבינה,ריקוטה,גאודה,עמק",
+  "🥚": "ביצה", "🧈": "מרגרינה", "🍗": "עוף,חזה,כרעיים,פרגית,פרגיות,הודו,שניצל", "🥩": "בשר,סטייק,בקר,כבש,אסאדו,צלעות",
+  "🍔": "המבורגר", "🌭": "נקניקייה,נקניק", "🐟": "דג,דגים,מושט,דניס,לברק,בורי,טונה,סרדינים", "🍤": "שרימפס",
+  "🍕": "פיצה", "🍦": "ארטיק,שלגון", "🫗": "שמן", "🥫": "רסק,שימורים", "🍲": "מרק", "🌾": "חיטה,בורגול",
+  "🍝": "פנה,נודלס,פסטות", "🍿": "פופקורן", "🥣 ": "קוואקר,דגני בוקר", "🍪": "עוגיה,ביסקוויט,פתיבר", "🥤": "ספרייט,פאנטה,משקה",
+  "💧": "מים קטנים,מים מינרלים", "🧃": "מיץ", "☕": "נסקפה", "🧻": "מגבות נייר,מפיות", "🧴": "סבון כלים,נוזל כלים,סבון ידיים,ג'ל רחצה,קרם,מרכך,ג'ל כביסה",
+  "🧼": "סבון", "🗑️": "שקיות אשפה,שקיות זבל", "🧽": "ספוג,סקוטש", "🧹": "מטאטא", "🧤": "כפפות", "💊": "נורופן,אדוויל,ויטמין", "🩹": "פלסטר"
+};
+/* בקטלוג יש להם סמל רק כדי למלא מקום, והוא לא נראה כמו המוצר */
+const NO_PICTURE = new Set(["חומץ","מיונז","חרדל","טופו","אפונה קפואה","ירקות קפואים","שמרים","סוכר","פלפל שחור",
+  "תבלינים","ניילון נצמד","נייר כסף","נייר אפייה","מגבונים","מלאווח","ג׳חנון","קטשופ","חטיפים מלוחים"].map(normalize));
+const PICTURE_BY_KEY = {};
+for (const { name, emoji, cat } of CATALOG_FLAT) PICTURE_BY_KEY[normalize(name)] = { pic: emoji, cat };
+for (const [pic, names] of Object.entries(PICTURES))
+  for (const n of names.split(",")) PICTURE_BY_KEY[normalize(n)] = { pic: pic.trim(), cat: "" };
+/* לפלפל יש אמוג'י אחד, ירוק, והגוון שלו משתנה מטלפון לטלפון. לכן מציירים אותו בצבע שנכתב. */
+const PEPPER_COLOURS = [["אדומ", "#d2322a"], ["צהוב", "#f0b400"], ["כתומ", "#ee7a1a"], ["", "#3f9a3a"]];
+const pepperSvg = c => '<svg viewBox="0 0 32 32" width="28" height="28">' +
+  '<path fill="' + c + '" d="M16 11c-2-2.4-9.500-2.600-10.500 4-.9 6.200 2.200 13.500 6 13.500 1.900 0 2.700-1 4.500-1s2.600 1 4.500 1c3.800 0 6.900-7.300 6-13.500-1-6.600-8.500-6.400-10.500-4z"/>' +
+  '<path fill="none" stroke="#000" stroke-opacity=".2" stroke-width="1.600" stroke-linecap="round" d="M12.500 13.500c-1 4-.6 8 .7 11.500M19.500 13.500c1 4 .6 8-.7 11.500"/>' +
+  '<path fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round" d="M8.600 14.500c-.5 1.600-.4 3.200 0 4.800"/>' +
+  '<path fill="none" stroke="#2f6b2b" stroke-width="3" stroke-linecap="round" d="M16 11.500c0-3 .6-5 2.800-6.500M11.800 11c2.600 1.300 5.800 1.300 8.400 0"/></svg>';
+
+function pictureKey(n) {
+  if (PICTURE_BY_KEY[n] || NO_PICTURE.has(n)) return n;
+  for (const [suf, rep] of PLURAL_STEMS)
+    if (n.length > suf.length && n.endsWith(suf) && PICTURE_BY_KEY[n.slice(0, -suf.length) + rep]) return n.slice(0, -suf.length) + rep;
+  return "";
+}
+function pictureHtml(name, cat) {
+  const words = normalize(name).split(" ");
+  for (let len = words.length; len > 0; len--) {
+    const key = pictureKey(words.slice(0, len).join(" "));
+    if (!key) continue;
+    if (NO_PICTURE.has(key)) break;
+    const hit = PICTURE_BY_KEY[key];
+    /* התאמה חלקית ("חלב שקדים" לפי "חלב") תקפה רק באותו מדור */
+    const home = hit.cat || categorize(key);
+    if (len < words.length && home !== cat) continue;
+    const pic = hit.pic === "🫑" ? pepperSvg(PEPPER_COLOURS.find(([w]) => words.some(x => x.startsWith(w)))[1]) : hit.pic;
+    return '<span class="ln-e" aria-hidden="true">' + pic + "</span>";
+  }
+  return '<span class="ln-e is-letter" aria-hidden="true">' + esc(String(name).trim().charAt(0)) + "</span>";
+}
+
 const unitOf = w => (w === undefined ? undefined : UNIT_ALIASES[w.replace(/["'׳״]/g, "")]);
 
 function extractQty(text) {
@@ -1309,6 +1364,13 @@ function findMergeTarget(p) {
   return state.items.find(it => !it.done && dedupeKey(it.name) === key) || null;
 }
 
+/* כמה מוצרים שנוספו יחד קיבלו אותה אלפית שנייה, והסדר ביניהם נקבע באקראי */
+let lastStamp = 0;
+function nextStamp() {
+  lastStamp = Math.max(Date.now(), lastStamp + 1);
+  return new Date(lastStamp).toISOString();
+}
+
 function newRow(p) {
   return {
     id: uuid(),
@@ -1317,7 +1379,7 @@ function newRow(p) {
     category: p.category, emoji: p.emoji || emojiFor(p.name, p.category),
     done: false, note: "",
     added_by: state.cfg.name || "",
-    created_at: new Date().toISOString()
+    created_at: nextStamp()
   };
 }
 
@@ -1417,6 +1479,7 @@ function finishShopping() {
   enqueue({ t: "finish", done: done.map(x => ({
     id: x.id, name: x.name, category: x.category, emoji: x.emoji || ""
   })) });
+  markShopping(false);
   persist(); render();
   toast(done.length + " פריטים נקנו ותועדו");
   sync();
@@ -1508,7 +1571,11 @@ async function fbCommit(writes) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ writes })
   });
-  if (!res.ok) throw new Error("Firestore commit " + res.status + ": " + (await res.text()).slice(0, 160));
+  if (!res.ok) {
+    const err = new Error("Firestore commit " + res.status + ": " + (await res.text()).slice(0, 160));
+    err.status = res.status;
+    throw err;
+  }
 }
 
 const listPath = () => "/lists/" + state.cfg.listId;
@@ -1544,9 +1611,29 @@ function docToRow(doc) {
 
 const PATCHABLE = ["name", "qty", "unit", "category", "done", "note", "emoji"];
 
+/* השרת דחה את השינוי עצמו, וניסיון חוזר לא יעזור. כל השאר (אין רשת, עומס, מכסה)
+   נזרק הלאה ומנסים שוב בסבב הבא. */
+const isRejected = err => err.status === 400 || err.status === 403 || err.status === 404;
+
+/* פעם שינוי אחד שנדחה עצר את כל התור לתמיד: מוצר נמחק בטלפון אחר, הסימון שלו כאן
+   נדחה, ושום דבר שנוסף אחריו לא נשלח. עכשיו עדכון למוצר שכבר איננו יורד מהתור.
+   הוספה או סיום קנייה שנדחו נשארים בתור ולא הולכים לאיבוד, אבל לא חוסמים אחרים.
+   מחזיר true אם אפשר להוריד מהתור. */
+let mustPull = false;
+async function settleRejected(op) {
+  if (op.t !== "patch") return false;
+  if (state.queue.some(o => o.t === "add" && o.row.id === op.id)) return false;
+  const doc = await fbFetch(listPath() + "/items/" + encodeURIComponent(docId(op.id)));
+  const it = state.items.find(x => x.id === op.id);
+  mustPull = true;
+  if (it) toast(doc ? "השינוי ב" + it.name + " לא נשמר" : it.name + " כבר הוסר בטלפון אחר");
+  return true;
+}
+
 async function flushQueue() {
-  while (state.queue.length) {
-    const op = state.queue[0];
+  let at = 0;
+  while (at < state.queue.length) {
+    const op = state.queue[at];
     const writes = [];
 
     if (op.t === "add") {
@@ -1558,7 +1645,8 @@ async function flushQueue() {
       if (Object.keys(f).length) {
         writes.push({
           update: { name: absPath(listPath() + "/items/" + docId(op.id)), fields: fbFields(f) },
-          updateMask: { fieldPaths: Object.keys(f) }
+          updateMask: { fieldPaths: Object.keys(f) },
+          currentDocument: { exists: true }     // לא יוצרים מחדש מוצר שנמחק
         });
       }
     } else if (op.t === "del") {
@@ -1590,8 +1678,14 @@ async function flushQueue() {
     }
 
     if (op.t !== "finish" && op.t !== "cfg") writes.push(revBump());
-    await fbCommit(writes);
-    state.queue.shift();
+    try {
+      await fbCommit(writes);
+    } catch (err) {
+      if (!isRejected(err)) throw err;
+      console.warn("rejected:", op.t, err);
+      if (!await settleRejected(op)) { at++; continue; }
+    }
+    state.queue = state.queue.filter(o => o !== op);
     save(LS_QUEUE, state.queue);
   }
 }
@@ -1599,6 +1693,19 @@ async function flushQueue() {
 /* Firestore מחייב לפי מסמך שנקרא, ולכן משיכה מלאה בכל סבב הייתה שורפת את
    המכסה היומית. במקום זה בודקים מסמך אחד (rev) ומושכים פריטים רק כשהוא זז. */
 let lastRev = null, lastSrev = null;
+
+/* הרשימה מהשרת לא יודעת על מה שעוד לא נשלח מכאן. מחילים אותו מעליה,
+   אחרת הוספה או סימון שנעשו באמצע הסנכרון נעלמים מהמסך. */
+function withPending(rows) {
+  let out = rows;
+  for (const op of state.queue) {
+    if (op.t === "add") { if (!out.some(r => r.id === op.row.id)) out = out.concat({ ...op.row }); }
+    else if (op.t === "patch") out = out.map(r => r.id === op.id ? { ...r, ...op.patch } : r);
+    else if (op.t === "del") out = out.filter(r => r.id !== op.id);
+    else if (op.t === "finish") out = out.filter(r => !op.done.some(d => d.id === r.id));
+  }
+  return out;
+}
 
 async function pull(force) {
   const meta = await fbFetch(listPath());
@@ -1612,7 +1719,7 @@ async function pull(force) {
     const res = await fbFetch(listPath() + "/items", "&pageSize=300");
     const before = new Set(state.items.map(i => i.id));
     const hadList = state.items.length > 0 || !first;   // התקנה חדשה: הכל "חדש", לא מודיעים
-    state.items = (((res || {}).documents) || []).map(docToRow)
+    state.items = withPending((((res || {}).documents) || []).map(docToRow))
       .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
     save(LS_ITEMS, state.items);
     if (hadList) announceArrivals(state.items.filter(i => !before.has(i.id) && !i.done &&
@@ -1655,21 +1762,25 @@ function announceArrivals(rows) {
 }
 const isFresh = id => (freshIds.get(id) || 0) > Date.now();
 
-let syncing = false, lastChangeAt = 0;
+let syncing = false, syncAgain = false, lastChangeAt = 0;
 async function sync(force) {
   if (!isSynced()) { setSyncState("local"); return; }
-  if (syncing) return;
+  if (syncing) { syncAgain = true; return; }
   syncing = true;
   try {
     const hadWork = state.queue.length > 0;
     await flushQueue();
-    const changed = await pull(force === true);
+    const changed = await pull(force === true || mustPull);
+    mustPull = false;
     if (hadWork || changed) { lastChangeAt = Date.now(); render(); }
-    setSyncState("ok");
+    setSyncState(state.queue.length ? "pending" : "ok");
   } catch (err) {
     console.warn("sync failed:", err);
     setSyncState(state.queue.length ? "pending" : "err");
-  } finally { syncing = false; }
+  } finally {
+    syncing = false;
+    if (syncAgain) { syncAgain = false; setTimeout(sync, 0); }   // שינוי שנעשה באמצע לא מחכה לסבב הבא
+  }
 }
 
 function setSyncState(s) {
@@ -1773,9 +1884,8 @@ function renderShop() {
   }
   const pct = Math.round(done.length / state.items.length * 100);
   html += '<div class="shop-hero"><div class="sh-num num">' + open.length + '</div>' +
-          '<div class="sh-txt"><strong>' + (open.length === 1 ? "פריט נשאר" : "נשארו לקחת") + '</strong>' +
-          '<span><span class="num">' + done.length + '</span> מתוך <span class="num">' + state.items.length +
-          '</span> כבר בעגלה</span></div>' +
+          '<strong class="sh-txt">' + (open.length === 1 ? "מוצר אחרון" : "נשארו לקחת") + '</strong>' +
+          '<span class="sh-cart"><span class="num">' + done.length + '</span> בעגלה</span>' +
           '<div class="sh-bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100">' +
           '<i style="width:' + pct + '%"></i></div></div>';
   if (!open.length) {
@@ -1851,7 +1961,7 @@ function lineHtml(it) {
     '" data-id="' + esc(it.id) +
     '" role="button" tabindex="0" aria-pressed="' + (it.done ? "true" : "false") +
     '" aria-label="' + esc(it.name) + (qty ? ", " + esc(qty) : "") + '">' +
-    '<span class="ln-e" aria-hidden="true">' + esc(it.emoji || emojiFor(it.name, it.category)) + "</span>" +
+    pictureHtml(it.name, it.category) +
     '<span class="ln-n">' + esc(it.name) + "</span>" +
     '<span class="ln-r">' +
       (it.note ? '<span class="ln-note" title="' + esc(it.note) + '"></span>' : "") +
@@ -2158,6 +2268,7 @@ function shopTake(line) {
   const it = state.items.find(x => x.id === id);
   if (!it || it.done) return;
   applyPatch(id, { done: true });
+  markShopping(true);
   try { if (navigator.vibrate) navigator.vibrate(12); } catch (_) {}
   line.classList.remove("armed");
   line.style.maxHeight = line.offsetHeight + "px";
@@ -2192,8 +2303,14 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) hold
 
 /* ---------- ניווט ---------- */
 const toTop = () => document.getElementById("view").scrollTo(0, 0);
+/* טלפון שעבר לוואטסאפ טוען את הדף מחדש. קנייה שהתחילה ממשיכה מאותו מסך,
+   אבל רק לכמה שעות — מחר פותחים ברשימה. */
+const LS_SHOPPING = "sl.shopping", SHOP_HOURS = 4;
+const markShopping = on => save(LS_SHOPPING, on ? Date.now() : 0);
+const midShop = () => state.items.length > 0 && Date.now() - load(LS_SHOPPING, 0) < SHOP_HOURS * 3600000;
 function goTab(t) {
   state.tab = t; cartOpen = false;
+  markShopping(t === "shop");
   render(); toTop();
   if (t === "shop") holdScreen(); else releaseScreen();
 }
@@ -2645,7 +2762,7 @@ function ensureListId() {
 const joined = consumeShareLink();
 ensureListId();
 setSyncState("pending");
-render();
+if (!joined && midShop()) goTab("shop"); else render();
 startPolling();
 sync(true);
 if (joined) {

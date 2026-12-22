@@ -532,3 +532,10 @@ width, whose chalk fill doubles as the only progress reading in the system.
 - **Don't** add a second font weight or a bold.
 - **Don't** fetch anything at runtime — no CDN, no webfont, no build step.
 - **Don't** shrink a product name below 25px for density; the board may scroll.
+
+## Denser shopping tab and honest pictures (2026-12-22)
+
+- Shopping rows are 50px (were 64), the progress card is one line, plaques are slimmer. 9 products fit a 412x780 screen instead of 6; the 1.625rem product name did not shrink.
+- A wrong picture is worse than none. `pictureHtml()` shows a picture only when the name matches a product in the same aisle; otherwise the tile carries the product's first letter. Do not fall back to the aisle icon.
+- Peppers are a drawn SVG in the named colour, because emoji have one pepper and its hue differs between phones.
+- The plaque's ground-coloured shadow must not exceed the 9px gap above it, or it clips the card before it.
